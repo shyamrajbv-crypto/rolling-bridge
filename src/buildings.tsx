@@ -5,7 +5,7 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { brickTex, slateTex, glassFacadeTex, awningTex, signTex } from './textures';
 
-// Reusable recessed arched Victorian window with stone sill, keystone arch, cast-iron mullions & warm/cool pane
+// Reusable recessed arched Victorian window with deep 3D reveal, corbelled stone sill, voussoir arch, sash bars & interior blinds/glow
 const ArchedWindow: React.FC<{
   pos: [number, number, number];
   rotY?: number;
@@ -14,53 +14,85 @@ const ArchedWindow: React.FC<{
   lit?: boolean;
   nightGlow?: number;
 }> = ({ pos, rotY = 0, w = 1.32, h = 2.05, lit = false, nightGlow = 0 }) => {
-  const glow = lit ? Math.max(0.95, 1.8 * nightGlow) : nightGlow * 0.65;
-  const glassCol = lit ? '#F7D28B' : '#3C546E';
-  const glassEm = lit ? '#F2B254' : '#26384E';
+  const glow = lit ? Math.max(0.85, 1.65 * nightGlow) : nightGlow * 0.55;
+  const glassCol = lit ? '#F7D28B' : '#2C4663';
+  const glassEm = lit ? '#EEAB46' : '#1E3148';
   return (
     <group position={pos} rotation={[0, rotY, 0]}>
-      {/* Dark recessed backing */}
-      <mesh position={[0, 0, -0.08]}>
-        <boxGeometry args={[w, h, 0.14]} />
-        <meshStandardMaterial color="#232229" roughness={0.9} />
+      {/* Deep recessed brick shadow alcove */}
+      <mesh position={[0, 0, -0.06]}>
+        <boxGeometry args={[w + 0.08, h + 0.06, 0.16]} />
+        <meshStandardMaterial color="#1E1D23" roughness={0.92} />
       </mesh>
-      {/* Glazing pane */}
-      <mesh position={[0, -0.06, -0.01]}>
-        <planeGeometry args={[w - 0.12, h - 0.16]} />
+      {/* Extruded brick/stone reveal jambs framing depth */}
+      {[-w * 0.5 - 0.03, w * 0.5 + 0.03].map((jx, i) => (
+        <mesh key={'jb' + i} position={[jx, 0, 0.04]} castShadow>
+          <boxGeometry args={[0.10, h + 0.08, 0.16]} />
+          <meshStandardMaterial color="#ABA192" roughness={0.84} />
+        </mesh>
+      ))}
+      {/* Glazing pane with subtle interior sheen */}
+      <mesh position={[0, -0.05, 0.01]}>
+        <planeGeometry args={[w - 0.10, h - 0.12]} />
         <meshStandardMaterial
           color={glassCol}
           emissive={glassEm}
           emissiveIntensity={glow}
-          roughness={0.14}
-          metalness={0.45}
+          roughness={0.12}
+          metalness={0.55}
         />
       </mesh>
-      {/* Cast-iron outer frame & cross mullions */}
+      {/* Subtle drawn cream interior roller blind (top third of window!) */}
+      {!lit && (
+        <mesh position={[0, h * 0.25, 0.016]}>
+          <planeGeometry args={[w - 0.14, h * 0.30]} />
+          <meshStandardMaterial color="#465466" roughness={0.85} />
+        </mesh>
+      )}
+      {lit && (
+        <mesh position={[0, h * 0.29, 0.016]}>
+          <planeGeometry args={[w - 0.14, h * 0.22]} />
+          <meshStandardMaterial color="#D9B878" emissive="#C99A4E" emissiveIntensity={0.45} roughness={0.8} />
+        </mesh>
+      )}
+      {/* Cast-iron outer sash frame & cross mullions */}
       {[-w * 0.5 + 0.05, 0, w * 0.5 - 0.05].map((mx, i) => (
-        <mesh key={'vm' + i} position={[mx, -0.04, 0.025]}>
-          <boxGeometry args={[0.06, h - 0.08, 0.06]} />
-          <meshStandardMaterial color="#2A2D33" roughness={0.5} metalness={0.6} />
+        <mesh key={'vm' + i} position={[mx, -0.04, 0.04]}>
+          <boxGeometry args={[0.06, h - 0.06, 0.07]} />
+          <meshStandardMaterial color="#23262C" roughness={0.48} metalness={0.62} />
         </mesh>
       ))}
-      {[-h * 0.25, h * 0.12, h * 0.42].map((my, i) => (
-        <mesh key={'hm' + i} position={[0, my, 0.025]}>
-          <boxGeometry args={[w - 0.04, 0.055, 0.06]} />
-          <meshStandardMaterial color="#2A2D33" roughness={0.5} metalness={0.6} />
+      {[-h * 0.26, h * 0.08, h * 0.42].map((my, i) => (
+        <mesh key={'hm' + i} position={[0, my, 0.04]}>
+          <boxGeometry args={[w - 0.02, my === h * 0.08 ? 0.075 : 0.055, 0.07]} />
+          <meshStandardMaterial color="#23262C" roughness={0.48} metalness={0.62} />
         </mesh>
       ))}
-      {/* Projecting dressed stone sill */}
-      <mesh position={[0, -h * 0.5 - 0.06, 0.09]} castShadow receiveShadow>
-        <boxGeometry args={[w + 0.22, 0.14, 0.24]} />
-        <meshStandardMaterial color="#BEB5A4" roughness={0.85} />
+      {/* Projecting dressed stone sill + twin supporting corbel brackets */}
+      <mesh position={[0, -h * 0.5 - 0.06, 0.11]} castShadow receiveShadow>
+        <boxGeometry args={[w + 0.26, 0.14, 0.28]} />
+        <meshStandardMaterial color="#C4B9A5" roughness={0.84} />
       </mesh>
-      {/* Segmental brick/stone lintel arch + center keystone */}
-      <mesh position={[0, h * 0.5 + 0.07, 0.07]} castShadow>
-        <boxGeometry args={[w + 0.18, 0.22, 0.18]} />
-        <meshStandardMaterial color="#C8BFA9" roughness={0.82} />
+      {[-w * 0.36, w * 0.36].map((cx, i) => (
+        <mesh key={'cb' + i} position={[cx, -h * 0.5 - 0.18, 0.10]}>
+          <boxGeometry args={[0.14, 0.14, 0.18]} />
+          <meshStandardMaterial color="#B2A894" roughness={0.86} />
+        </mesh>
+      ))}
+      {/* Segmented stone lintel voussoir arch + prominent keystone */}
+      <mesh position={[0, h * 0.5 + 0.08, 0.08]} castShadow>
+        <boxGeometry args={[w + 0.24, 0.22, 0.22]} />
+        <meshStandardMaterial color="#CCC2AC" roughness={0.82} />
       </mesh>
-      <mesh position={[0, h * 0.5 + 0.13, 0.12]}>
-        <boxGeometry args={[0.24, 0.30, 0.14]} />
-        <meshStandardMaterial color="#D8CEBA" roughness={0.78} />
+      {[-w * 0.3, w * 0.3].map((vx, i) => (
+        <mesh key={'vs' + i} position={[vx, h * 0.5 + 0.09, 0.11]}>
+          <boxGeometry args={[0.14, 0.24, 0.16]} />
+          <meshStandardMaterial color="#B8AE9A" roughness={0.84} />
+        </mesh>
+      ))}
+      <mesh position={[0, h * 0.5 + 0.14, 0.14]}>
+        <boxGeometry args={[0.26, 0.32, 0.18]} />
+        <meshStandardMaterial color="#DDD3BF" roughness={0.78} />
       </mesh>
     </group>
   );
@@ -449,7 +481,7 @@ export const CanalPub: React.FC<{
         <boxGeometry args={[9.2, 1.05, 0.16]} />
         <meshStandardMaterial map={sg} roughness={0.55} />
       </mesh>
-      {/* Scalloped striped burgundy-cream canvas awning extending over café seating */}
+      {/* Scalloped striped burgundy-cream canvas awning extending over café seating (brackets cleanly underneath!) */}
       <group position={[0, 3.55, d * 0.5 + 1.25]}>
         <mesh rotation={[0.38, 0, 0]} castShadow receiveShadow>
           <boxGeometry args={[w - 0.6, 0.09, 2.65]} />
@@ -460,13 +492,28 @@ export const CanalPub: React.FC<{
           <boxGeometry args={[w - 0.6, 0.36, 0.05]} />
           <meshStandardMaterial map={aw} roughness={0.85} />
         </mesh>
-        {/* Wrought iron awning support arms */}
+        {/* Wrought iron awning support arms tucked cleanly BELOW canvas slope */}
         {[-6.2, -2.1, 2.1, 6.2].map((ax, i) => (
-          <mesh key={'arm' + i} position={[ax, -0.35, -0.05]} rotation={[-0.25, 0, 0]}>
-            <boxGeometry args={[0.06, 0.06, 2.45]} />
+          <mesh key={'arm' + i} position={[ax, -0.46, -0.18]} rotation={[0.22, 0, 0]}>
+            <boxGeometry args={[0.055, 0.055, 2.15]} />
             <meshStandardMaterial color="#1F2228" metalness={0.8} roughness={0.4} />
           </mesh>
         ))}
+      </group>
+      {/* Hanging wrought-iron oval pub sign bracket */}
+      <group position={[w * 0.5 - 1.2, 4.95, d * 0.5 + 0.9]}>
+        <mesh position={[0, 0.35, -0.45]}>
+          <boxGeometry args={[0.06, 0.06, 1.15]} />
+          <meshStandardMaterial color="#1B1E24" metalness={0.82} roughness={0.38} />
+        </mesh>
+        <mesh position={[0, -0.12, 0]}>
+          <boxGeometry args={[0.09, 0.72, 0.92]} />
+          <meshStandardMaterial color="#1C2936" roughness={0.5} />
+        </mesh>
+        <mesh position={[0, -0.12, 0]}>
+          <boxGeometry args={[0.11, 0.56, 0.74]} />
+          <meshStandardMaterial color="#D9A845" roughness={0.4} />
+        </mesh>
       </group>
       {/* Upper sash windows + overflowing flower boxes! */}
       {[1, 2].map((fl) =>
@@ -704,7 +751,8 @@ export const ControlKiosk: React.FC<{
   );
 };
 
-// 6. Detailed Victorian Paddington Station Train Shed (radial wrought-iron glazed vaults, brick piers & clock tower!)
+// 6. Detailed Victorian Paddington Station Train Shed — deep recessed arched railway portals, glowing platform lamps,
+// wrought-iron lattice gates, radial glazed skylights, roof ridge lantern & visible Victorian Clock Tower!
 export const FarTrainShed: React.FC<{ pos: [number, number, number] }> = ({ pos }) => {
   const br = useMemo(() => brickTex('soot', 4, 2), []);
   return (
@@ -721,84 +769,147 @@ export const FarTrainShed: React.FC<{ pos: [number, number, number] }> = ({ pos 
             <cylinderGeometry args={[6.45, 6.45, 12.2, 24, 1, false, 0, Math.PI]} />
             <meshStandardMaterial color="#38404E" roughness={0.72} metalness={0.5} />
           </mesh>
+          {/* Roof ridge glazed ventilator lantern */}
+          <mesh position={[0, 15.5, 0]}>
+            <boxGeometry args={[2.6, 1.0, 12.4]} />
+            <meshStandardMaterial color="#586C82" emissive="#2E445A" emissiveIntensity={0.28} roughness={0.4} metalness={0.6} />
+          </mesh>
           {/* Recessed luminous iron-and-glass gable screen */}
           <mesh position={[0, 8.8, 6.16]}>
             <circleGeometry args={[5.55, 24, 0, Math.PI]} />
-            <meshStandardMaterial color="#8FB0CF" emissive="#4E6D8C" emissiveIntensity={0.42} roughness={0.25} metalness={0.55} />
+            <meshStandardMaterial color="#8EB2D2" emissive="#4E7094" emissiveIntensity={0.46} roughness={0.22} metalness={0.58} />
           </mesh>
-          {/* Radial wrought-iron arch spokes */}
-          {[-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2].map((ang, ai) => (
+          {/* Radial wrought-iron arch spokes + twin concentric rings */}
+          {[-1.3, -0.95, -0.6, -0.25, 0.1, 0.45, 0.8, 1.15].map((ang, ai) => (
             <mesh key={'rk' + ai} position={[Math.sin(ang) * 2.75, 8.8 + Math.cos(ang) * 2.75, 6.26]} rotation={[0, 0, -ang]}>
-              <boxGeometry args={[0.14, 5.5, 0.14]} />
-              <meshStandardMaterial color="#252A33" metalness={0.8} roughness={0.4} />
+              <boxGeometry args={[0.13, 5.5, 0.14]} />
+              <meshStandardMaterial color="#232831" metalness={0.82} roughness={0.38} />
             </mesh>
           ))}
-          {/* Concentric iron arch ring */}
-          <mesh position={[0, 8.8, 6.27]}>
-            <torusGeometry args={[3.4, 0.11, 8, 24, Math.PI]} />
-            <meshStandardMaterial color="#252A33" metalness={0.8} roughness={0.4} />
-          </mesh>
+          {[2.2, 3.85].map((rad, ri) => (
+            <mesh key={'rg' + ri} position={[0, 8.8, 6.27]}>
+              <torusGeometry args={[rad, 0.10, 8, 26, Math.PI]} />
+              <meshStandardMaterial color="#232831" metalness={0.82} roughness={0.38} />
+            </mesh>
+          ))}
           {/* Outer heavy iron rim arch */}
           <mesh position={[0, 8.8, 6.28]}>
-            <torusGeometry args={[5.62, 0.22, 8, 26, Math.PI]} />
-            <meshStandardMaterial color="#2C323D" metalness={0.8} roughness={0.42} />
+            <torusGeometry args={[5.62, 0.24, 8, 28, Math.PI]} />
+            <meshStandardMaterial color="#2A303B" metalness={0.82} roughness={0.4} />
           </mesh>
-          {/* Vertical stone buttress pilasters between bays */}
+          {/* Vertical stone buttress pilasters between bays + capitals */}
           {[-6.4, 6.4].map((px, pi) => (
-            <mesh key={'bp' + pi} position={[px, 5.2, 6.15]}>
-              <boxGeometry args={[0.92, 10.4, 0.92]} />
-              <meshStandardMaterial color="#9E9484" roughness={0.84} />
-            </mesh>
+            <group key={'bp' + pi} position={[px, 0, 6.15]}>
+              <mesh position={[0, 5.2, 0]}>
+                <boxGeometry args={[0.98, 10.4, 0.98]} />
+                <meshStandardMaterial color="#9E9484" roughness={0.84} />
+              </mesh>
+              <mesh position={[0, 10.4, 0]}>
+                <boxGeometry args={[1.28, 0.52, 1.28]} />
+                <meshStandardMaterial color="#C6BDA9" roughness={0.8} />
+              </mesh>
+            </group>
           ))}
-          {/* Horizontal stone cornice band */}
+          {/* Horizontal stone cornice band with dentil blocks */}
           <mesh position={[0, 8.85, 6.2]}>
-            <boxGeometry args={[13.6, 0.42, 0.7]} />
+            <boxGeometry args={[13.6, 0.44, 0.72]} />
             <meshStandardMaterial color="#B5AC9A" roughness={0.82} />
           </mesh>
-          {/* Lower arched train tunnel openings */}
+          {/* Deep recessed vaulted dark railway tunnel portals with wrought-iron lattice bars & glowing platform lamps! */}
           {[-3.2, 3.2].map((ax, ai) => (
-            <mesh key={'op' + ai} position={[ax, 2.8, 6.08]}>
-              <boxGeometry args={[3.8, 5.2, 0.18]} />
-              <meshStandardMaterial color="#1E242E" emissive="#E0A64A" emissiveIntensity={0.28} roughness={0.5} />
-            </mesh>
+            <group key={'op' + ai} position={[ax, 0, 6.08]}>
+              {/* Dark recessed interior tunnel depth */}
+              <mesh position={[0, 2.75, -0.15]}>
+                <boxGeometry args={[3.9, 5.3, 0.35]} />
+                <meshStandardMaterial color="#12151C" roughness={0.95} />
+              </mesh>
+              {/* Warm recessed platform light glow inside arch */}
+              <mesh position={[0, 3.9, -0.02]}>
+                <boxGeometry args={[2.2, 0.32, 0.08]} />
+                <meshStandardMaterial color="#FFE2A3" emissive="#FFAE42" emissiveIntensity={1.65} />
+              </mesh>
+              {/* Extruded stone portal arch surround */}
+              <mesh position={[-2.05, 2.75, 0.14]}>
+                <boxGeometry args={[0.38, 5.4, 0.36]} />
+                <meshStandardMaterial color="#B2A896" roughness={0.84} />
+              </mesh>
+              <mesh position={[2.05, 2.75, 0.14]}>
+                <boxGeometry args={[0.38, 5.4, 0.36]} />
+                <meshStandardMaterial color="#B2A896" roughness={0.84} />
+              </mesh>
+              <mesh position={[0, 5.45, 0.16]}>
+                <boxGeometry args={[4.55, 0.44, 0.42]} />
+                <meshStandardMaterial color="#C8BEA9" roughness={0.8} />
+              </mesh>
+              {/* Wrought-iron security grille verticals & cross transom */}
+              {[-1.3, -0.65, 0, 0.65, 1.3].map((gx, gi) => (
+                <mesh key={'gr' + gi} position={[gx, 2.75, 0.06]}>
+                  <boxGeometry args={[0.075, 5.1, 0.075]} />
+                  <meshStandardMaterial color="#252A33" metalness={0.82} roughness={0.4} />
+                </mesh>
+              ))}
+              {[2.0, 3.4, 4.6].map((gy, gi) => (
+                <mesh key={'gh' + gi} position={[0, gy, 0.06]}>
+                  <boxGeometry args={[3.9, 0.08, 0.08]} />
+                  <meshStandardMaterial color="#252A33" metalness={0.82} roughness={0.4} />
+                </mesh>
+              ))}
+            </group>
           ))}
         </group>
       ))}
-      {/* Iconic Victorian Station Clock Tower rising between sheds */}
-      <group position={[6.8, 0, -2.5]}>
+      {/* Prominent Victorian Station Clock Tower positioned cleanly in the Paddington skyline! */}
+      <group position={[2.4, 0, -1.8]}>
         <mesh position={[0, 12.5, 0]}>
-          <boxGeometry args={[4.4, 25.0, 4.4]} />
+          <boxGeometry args={[4.6, 25.0, 4.6]} />
           <meshStandardMaterial map={br.map} bumpMap={br.bump} bumpScale={0.04} roughness={0.86} />
         </mesh>
-        {/* Corner turrets & stone stringcourses */}
-        {[12.0, 18.0, 22.8].map((sy, i) => (
+        {/* Corner brick pilasters & stone bands */}
+        {[12.0, 17.5, 22.8, 25.0].map((sy, i) => (
           <mesh key={'ct' + i} position={[0, sy, 0]}>
-            <boxGeometry args={[4.85, 0.42, 4.85]} />
+            <boxGeometry args={[5.05, 0.46, 5.05]} />
             <meshStandardMaterial color="#C6BDA9" roughness={0.82} />
           </mesh>
         ))}
-        {/* Glowing Clock Faces */}
-        <mesh position={[0, 20.5, 2.26]}>
-          <circleGeometry args={[1.38, 20]} />
-          <meshStandardMaterial color="#FFF3CC" emissive="#FFD57A" emissiveIntensity={1.6} />
+        {/* Louvered belfry arch slits */}
+        {[-1.1, 0, 1.1].map((lx, i) => (
+          <mesh key={'lv' + i} position={[lx, 14.8, 2.34]}>
+            <boxGeometry args={[0.58, 2.8, 0.14]} />
+            <meshStandardMaterial color="#1E212A" roughness={0.9} />
+          </mesh>
+        ))}
+        {/* Illuminated Clock Face with crisp bezel ring & hour hands */}
+        <mesh position={[0, 20.2, 2.34]}>
+          <circleGeometry args={[1.55, 24]} />
+          <meshStandardMaterial color="#222630" metalness={0.8} roughness={0.4} />
         </mesh>
-        {/* Clock hands */}
-        <mesh position={[0, 20.92, 2.30]}>
-          <boxGeometry args={[0.12, 0.85, 0.06]} />
+        <mesh position={[0, 20.2, 2.36]}>
+          <circleGeometry args={[1.38, 24]} />
+          <meshStandardMaterial color="#FFF3CC" emissive="#FFD57A" emissiveIntensity={1.65} />
+        </mesh>
+        <mesh position={[0, 20.68, 2.39]}>
+          <boxGeometry args={[0.13, 0.92, 0.06]} />
           <meshStandardMaterial color="#1E1C1E" />
         </mesh>
-        <mesh position={[0.32, 20.5, 2.30]} rotation={[0, 0, Math.PI * 0.5]}>
-          <boxGeometry args={[0.12, 0.65, 0.06]} />
+        <mesh position={[0.38, 20.2, 2.39]} rotation={[0, 0, Math.PI * 0.5]}>
+          <boxGeometry args={[0.13, 0.72, 0.06]} />
           <meshStandardMaterial color="#1E1C1E" />
         </mesh>
-        {/* Steep slate pyramid spire & finial */}
-        <mesh position={[0, 28.2, 0]} rotation={[0, Math.PI / 4, 0]}>
-          <coneGeometry args={[3.45, 7.6, 4]} />
-          <meshStandardMaterial color="#2E3644" roughness={0.7} />
+        {/* Corner mini spires */}
+        {[-2.1, 2.1].map((cx) => [-2.1, 2.1].map((cz) => (
+          <mesh key={`pt_${cx}_${cz}`} position={[cx, 26.4, cz]}>
+            <coneGeometry args={[0.42, 2.4, 4]} />
+            <meshStandardMaterial color="#343E4E" roughness={0.7} />
+          </mesh>
+        )))}
+        {/* Steep slate pyramid spire & gilded weathervane finial */}
+        <mesh position={[0, 28.8, 0]} rotation={[0, Math.PI / 4, 0]}>
+          <coneGeometry args={[3.55, 8.2, 4]} />
+          <meshStandardMaterial color="#2B3442" roughness={0.68} />
         </mesh>
-        <mesh position={[0, 32.6, 0]}>
-          <cylinderGeometry args={[0.05, 0.11, 2.0, 8]} />
-          <meshStandardMaterial color="#D4A640" metalness={0.9} roughness={0.25} />
+        <mesh position={[0, 33.8, 0]}>
+          <cylinderGeometry args={[0.06, 0.12, 2.4, 8]} />
+          <meshStandardMaterial color="#D4A640" metalness={0.9} roughness={0.22} />
         </mesh>
       </group>
       {/* Distant brick industrial chimneys */}

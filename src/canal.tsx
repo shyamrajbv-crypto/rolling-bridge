@@ -3,6 +3,21 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { cobbleTex, quayStoneTex, deckWoodTex, awningTex } from './textures';
+import { waveHeight, waveSlope } from './water';
+
+let SMOKE_TEX: THREE.CanvasTexture | null = null;
+const smokeTex = () => {
+  if (SMOKE_TEX) return SMOKE_TEX;
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, 'rgba(242,244,248,0.58)');
+  gr.addColorStop(0.45, 'rgba(220,224,232,0.28)');
+  gr.addColorStop(1, 'rgba(210,214,224,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  SMOKE_TEX = new THREE.CanvasTexture(c);
+  return SMOKE_TEX;
+};
 
 export const QUAY_Y = 1.15;
 export const CANAL_HALF_W = 4.6;
@@ -425,10 +440,11 @@ export const Narrowboat: React.FC<{
   t = 0,
   lampOn = 0.6,
 }) => {
-  const bob = Math.sin(t * 2.0 + pos[0]) * 0.03;
-  const roll = Math.sin(t * 1.4) * 0.015;
+  // Real physical wave heave, pitch & roll synced to the exact GLSL canal waves!
+  const wh = waveHeight(pos[0], pos[2], t);
+  const sl = waveSlope(pos[0], pos[2], t);
   return (
-    <group position={[pos[0], pos[1] + bob, pos[2]]} rotation={[0, rotY, roll]}>
+    <group position={[pos[0], pos[1] + wh, pos[2]]} rotation={[sl.dz * 0.48, rotY, -sl.dx * 0.48]}>
       {/* Dark lower waterline steel hull */}
       <mesh position={[0, 0.18, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.06, 0.56, 10.6]} />
@@ -504,13 +520,12 @@ export const Narrowboat: React.FC<{
           <cylinderGeometry args={[0.12, 0.08, 0.12, 12]} />
           <meshStandardMaterial color="#B5892E" metalness={0.9} roughness={0.26} />
         </mesh>
-        {[0, 1, 2].map((si) => {
-          const ph = ((t * 0.65 + si * 0.33) % 1);
+        {[0, 1, 2, 3].map((si) => {
+          const ph = ((t * 0.48 + si * 0.25) % 1);
           return (
-            <mesh key={'sm' + si} position={[ph * 0.45, 0.55 + ph * 1.35, -ph * 0.55]}>
-              <sphereGeometry args={[0.10 + ph * 0.22, 8, 8]} />
-              <meshBasicMaterial color="#E6E8EC" transparent opacity={(1 - ph) * 0.35} depthWrite={false} />
-            </mesh>
+            <sprite key={'sm' + si} position={[ph * 0.55, 0.58 + ph * 1.45, -ph * 0.65]} scale={[0.28 + ph * 0.62, 0.28 + ph * 0.62, 1]}>
+              <spriteMaterial map={smokeTex()} transparent opacity={(1 - ph) * 0.55} depthWrite={false} />
+            </sprite>
           );
         })}
       </group>

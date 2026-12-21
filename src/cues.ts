@@ -188,13 +188,13 @@ export const camAt = (t: number): Cam => {
       f: 56, r: 0, fd: 16.5, ap: 4.4, near: 0.2,
     };
   }
-  // S5A Workshop Analogy Cutaway (full syringe plunger + glowing tube + curling caterpillar + planar checkered mirror!)
+  // S5A Workshop Analogy Cutaway (full syringe plunger + tool pegboard + blueprint + curling caterpillar + planar mirror!)
   if (n === 6) {
     const k = smooth(u);
     return {
-      p: lerp3([59.8, 2.35, 7.6], [60.0, 2.2, 6.8], k),
-      l: lerp3([59.95, 1.52, -0.3], [60.05, 1.58, -0.25], k),
-      f: 50, r: 0, fd: 7.6, ap: 4.8, near: 0.15,
+      p: lerp3([59.2, 2.38, 8.9], [59.5, 2.22, 8.1], k),
+      l: lerp3([59.55, 1.56, -0.3], [59.65, 1.60, -0.25], k),
+      f: 52, r: 0, fd: 8.8, ap: 4.5, near: 0.15,
     };
   }
   // S5B Blueprint Cyan X-Ray Studio — ENTIRE curling 8-segment X-ray bridge centered squarely between pills!

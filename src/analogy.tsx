@@ -222,11 +222,21 @@ export const WorkshopAnalogy: React.FC<{ curl: number }> = ({ curl }) => {
         })}
       </group>
 
-      {/* Small brass wrench prop resting on right side of workbench */}
+      {/* Small brass wrench + vintage copper oil can resting on workbench */}
       <mesh position={[2.25, benchY + 0.05, 0.55]} rotation={[0, 0.55, Math.PI / 2]}>
         <cylinderGeometry args={[0.035, 0.035, 0.85, 8]} />
         <meshStandardMaterial color="#B8C2CC" metalness={0.9} roughness={0.22} />
       </mesh>
+      <group position={[-0.25, benchY + 0.02, 0.62]}>
+        <mesh position={[0, 0.14, 0]} castShadow>
+          <cylinderGeometry args={[0.14, 0.17, 0.28, 14]} />
+          <meshStandardMaterial color="#C8823A" metalness={0.86} roughness={0.26} />
+        </mesh>
+        <mesh position={[0.11, 0.34, 0]} rotation={[0, 0, -0.45]}>
+          <coneGeometry args={[0.038, 0.26, 8]} />
+          <meshStandardMaterial color="#C8823A" metalness={0.86} roughness={0.26} />
+        </mesh>
+      </group>
     </group>
   );
 };
