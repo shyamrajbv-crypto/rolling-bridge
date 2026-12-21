@@ -111,7 +111,7 @@ export const World: React.FC<{ t: number }> = ({ t }) => {
   const boat = boatPose(t);
   const swan = swanPose(t);
   const ng = n === 9 ? 2.2 : n === 5 || n === 4 ? 0.65 : n === 2 ? 0.35 : 0.3;
-  const beaconOn = n === 4 ? t > 18.65 : n >= 5;
+  const beaconOn = n === 4 ? t > 22.25 : n >= 5;
 
   return (
     <>

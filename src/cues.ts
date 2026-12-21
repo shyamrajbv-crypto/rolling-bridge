@@ -3,7 +3,7 @@
 export type V3 = [number, number, number];
 
 export const FPS = 30;
-export const DURATION = 44.0; // 1,320 frames @ 30fps (synced to user's exact 161-word script!)
+export const DURATION = 52.0; // 1,560 frames @ 30fps (synced to real 51.49s Richard Hall voiceover!)
 
 export const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 export const smooth = (v: number) => { const c = clamp(v); return c * c * (3 - 2 * c); };
@@ -12,17 +12,17 @@ export const easeInOutCubic = (v: number) => {
   return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
 };
 
-// Shot boundaries anchored to the user's exact narration (src/words.json, ~225.4 WPM)
+// Shot boundaries scaled proportionally to real 51.49s ElevenLabs Richard Hall voiceover
 export const CUTS = [
-  0.00,  // S1: Hook — "Did you know there's a bridge in London that curls itself into a ball?" (0.00 - 3.55)
-  3.55,  // S2: Paddington Basin tight corner & drawbridge/swing/lift problem (3.55 - 13.05)
-  13.05, // S3: Narrowboat + Swan contrast — "So instead of moving the bridge away..." (13.05 - 17.80)
-  17.80, // S4A: Engineer hits button — "At the push of a button," (17.80 - 19.20) -> SteamFlashWipe!
-  19.20, // S4B: Full rolling curl payoff on Paddington Basin (19.20 - 25.00)
-  25.00, // S5A: Master engineer's workshop cutaway — "pulling the whole deck upward joint by joint— just like a spine" (25.00 - 28.85)
-  28.85, // S5B: Holographic CAD Cyan X-Ray — 14 hydraulic rams & 8 hinged steel triangles (28.85 - 36.20)
-  36.20, // S6: Archival proof card — "No broken skyline. No giant tower." (36.20 - 38.20)
-  38.20, // S7: Golden-hour sunset finale + boat passage + Gen 2 COMMENT ZERO CTA (38.20 - 44.00)
+  0.00,  // S1: Hook — "Did you know there's a bridge in London that curls itself into a ball?" (0.00 - 4.18)
+  4.18,  // S2: Paddington Basin tight corner & drawbridge/swing/lift problem (4.18 - 15.55)
+  15.55, // S3: Narrowboat + Swan contrast — "So instead of moving the bridge..." (15.55 - 21.25)
+  21.25, // S4A: Engineer hits button — "At the push of a button," (21.25 - 22.90) -> SteamFlashWipe!
+  22.90, // S4B: Full rolling curl payoff on Paddington Basin (22.90 - 29.85)
+  29.85, // S5A: Master engineer's workshop cutaway — "like a spine curving inward" (29.85 - 34.45)
+  34.45, // S5B: Holographic CAD Cyan X-Ray — 14 hydraulic rams & 8 hinged steel triangles (34.45 - 43.20)
+  43.20, // S6: Archival proof card — "No broken skyline. No giant tower." (43.20 - 45.65)
+  45.65, // S7: Golden-hour sunset finale + boat passage + Gen 2 COMMENT ZERO CTA (45.65 - 52.00)
 ];
 
 export const shotNo = (t: number): number => {
@@ -103,33 +103,33 @@ export const sunDir = (t: number): V3 => {
 // Hero Rolling Bridge curl state (0 = flat 12m walkway, 1 = closed octagon resting on West bank!)
 export const bridgeCurl = (t: number): number => {
   const n = shotNo(t);
-  if (n === 1) return 0.08 + smooth((t - 1.2) / 2.2) * 0.16; // Teasing hint of lifting on hook!
+  if (n === 1) return 0.08 + smooth((t - 1.4) / 2.5) * 0.16; // Teasing hint of lifting on hook!
   if (n === 2 || n === 3 || n === 4) return 0.0;            // Flat bridge during problem setup
-  if (n === 5) return easeInOutCubic((t - 19.35) / 4.4);     // Smooth theatrical curl into full octagon!
-  if (n === 6) return 0.18 + easeInOutCubic((t - 25.15) / 3.4) * 0.80; // Syringe pushes model bridge curl!
-  if (n === 7) return 0.58 + Math.sin((t - 28.85) * 1.2) * 0.18; // Dynamic X-ray breathing curl!
+  if (n === 5) return easeInOutCubic((t - 23.05) / 5.2);     // Smooth theatrical curl into full octagon!
+  if (n === 6) return 0.18 + easeInOutCubic((t - 30.05) / 4.0) * 0.80; // Syringe pushes model bridge curl!
+  if (n === 7) return 0.58 + Math.sin((t - 34.45) * 1.15) * 0.18; // Dynamic X-ray breathing curl!
   if (n === 8) return 1.0;                                   // Complete octagon archival proof!
-  // S7: Holds open octagon while boat passes, then gently unfolds slightly on "unfolds right back when it's done"!
-  return t < 41.2 ? 1.0 : 1.0 - easeInOutCubic((t - 41.2) / 2.5) * 0.72;
+  // S7: Holds open octagon while boat passes, then gently unfolds back on "unfolds right back when it's done"!
+  return t < 48.8 ? 1.0 : 1.0 - easeInOutCubic((t - 48.8) / 2.8) * 0.72;
 };
 
 // Narrowboat "ROSE & CROWN" position along canal
 export const boatPose = (t: number): { x: number; z: number } => {
   const n = shotNo(t);
   if (n === 1) return { x: 1.5, z: -13.5 };
-  if (n === 2) return { x: 1.4, z: -12.8 + smooth((t - 3.55) / 9.2) * 4.2 };
+  if (n === 2) return { x: 1.4, z: -12.8 + smooth((t - 4.18) / 10.8) * 4.2 };
   if (n === 3) return { x: 1.4, z: -8.6 };
   if (n === 4 || n === 5) return { x: 1.4, z: -8.4 };
-  if (n === 8) return { x: 1.4, z: -4.2 + smooth((t - 36.2) / 2.0) * 1.8 };
-  if (n === 9) return { x: 1.3, z: -2.4 + smooth((t - 38.2) / 3.2) * 7.8 }; // Glides right under open canal!
+  if (n === 8) return { x: 1.4, z: -4.2 + smooth((t - 43.2) / 2.4) * 1.8 };
+  if (n === 9) return { x: 1.3, z: -2.4 + smooth((t - 45.65) / 3.8) * 7.8 };
   return { x: 1.4, z: -8.4 };
 };
 
 // 3D Canal Swan mascot position
 export const swanPose = (t: number): { x: number; z: number } => {
   const n = shotNo(t);
-  if (n === 3) return { x: -1.5, z: -2.6 + smooth((t - 13.05) / 4.6) * 5.6 };
-  if (n === 9) return { x: -1.4, z: -1.8 + smooth((t - 38.2) / 5.4) * 7.0 };
+  if (n === 3) return { x: -1.5, z: -2.6 + smooth((t - 15.55) / 5.4) * 5.6 };
+  if (n === 9) return { x: -1.4, z: -1.8 + smooth((t - 45.65) / 5.8) * 7.0 };
   return { x: -1.8, z: 3.6 + Math.sin(t * 0.4) * 0.6 };
 };
 

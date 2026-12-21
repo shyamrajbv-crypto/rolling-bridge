@@ -16,9 +16,9 @@ const script = [
 
 const tokens = script.join(' ').split(/\s+/).filter(Boolean);
 
-// Target ~43.0s of active speech (~219 WPM, leaving 1.0s clean tail inside 44.0s total)
-const START = 0.15;
-const TOTAL_SPEECH = 42.85;
+// Target 51.35s of active speech matching the real 51.49s ElevenLabs Richard Hall take!
+const START = 0.08;
+const TOTAL_SPEECH = 51.25;
 const weights = tokens.map((w) => {
   const base = Math.max(2, w.replace(/[^a-zA-Z0-9]/g, '').length);
   const pause = /[.!?]$/.test(w) ? 4.4 : /[,;:—]$/.test(w) ? 2.5 : 0;

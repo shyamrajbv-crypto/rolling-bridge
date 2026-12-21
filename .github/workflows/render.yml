@@ -79,7 +79,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         shard: [0, 1, 2, 3, 4, 5]
     steps:
@@ -95,7 +95,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Render shard ${{ matrix.shard }} (FULL UN-NERFED 1080x1920 @ 30fps, CRF 17)
         run: |
-          TOTAL=1320
+          TOTAL=1560
           PARTS=6
           PER=$((TOTAL / PARTS))
           START=$((${{ matrix.shard }} * PER))
