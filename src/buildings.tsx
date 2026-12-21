@@ -815,18 +815,22 @@ export const FarTrainShed: React.FC<{ pos: [number, number, number] }> = ({ pos 
             <boxGeometry args={[13.6, 0.44, 0.72]} />
             <meshStandardMaterial color="#B5AC9A" roughness={0.82} />
           </mesh>
-          {/* Deep recessed vaulted dark railway tunnel portals with wrought-iron lattice bars & glowing platform lamps! */}
+          {/* Deep recessed vaulted dark railway tunnel portals with warm backlit platform glow & iron lattice bars! */}
           {[-3.2, 3.2].map((ax, ai) => (
             <group key={'op' + ai} position={[ax, 0, 6.08]}>
               {/* Dark recessed interior tunnel depth */}
-              <mesh position={[0, 2.75, -0.15]}>
+              <mesh position={[0, 2.75, -0.18]}>
                 <boxGeometry args={[3.9, 5.3, 0.35]} />
-                <meshStandardMaterial color="#12151C" roughness={0.95} />
+                <meshStandardMaterial color="#1F1916" emissive="#422B18" emissiveIntensity={0.45} roughness={0.95} />
               </mesh>
-              {/* Warm recessed platform light glow inside arch */}
-              <mesh position={[0, 3.9, -0.02]}>
-                <boxGeometry args={[2.2, 0.32, 0.08]} />
-                <meshStandardMaterial color="#FFE2A3" emissive="#FFAE42" emissiveIntensity={1.65} />
+              {/* Warm backlit platform interior ceiling wash */}
+              <mesh position={[0, 3.85, -0.02]}>
+                <planeGeometry args={[3.5, 1.45]} />
+                <meshStandardMaterial color="#FFDBA0" emissive="#F0A040" emissiveIntensity={1.15} />
+              </mesh>
+              <mesh position={[0, 1.85, -0.01]}>
+                <planeGeometry args={[3.5, 2.2]} />
+                <meshStandardMaterial color="#6B5342" emissive="#8A5E35" emissiveIntensity={0.5} />
               </mesh>
               {/* Extruded stone portal arch surround */}
               <mesh position={[-2.05, 2.75, 0.14]}>

@@ -5,6 +5,7 @@ import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
 import { Scene } from './Scene';
 import { FPS, shotNo } from './cues';
 import { RicksPillBadge, SteamFlashWipe, ArchivalPhotoCard, CommentZeroCTA } from './RicksClipsOverlays';
+import { loadAllAssets } from './assets';
 import words from './words.json';
 
 const inter = loadInter('normal', { weights: ['700', '900'] });
@@ -95,10 +96,10 @@ export const Video: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const n = shotNo(t);
-  const [handle] = useState(() => delayRender('fonts'));
+  const [handle] = useState(() => delayRender('fonts+assets'));
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    Promise.all([inter.waitUntilDone(), document.fonts.ready]).then(() => {
+    Promise.all([inter.waitUntilDone(), document.fonts.ready, loadAllAssets()]).then(() => {
       setReady(true);
       continueRender(handle);
     });

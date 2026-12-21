@@ -1,6 +1,7 @@
 // High-resolution procedural PBR texture plates + bump/roughness maps for London's Paddington Basin.
 // Cached globally so every building & prop shares GPU textures cleanly without leaking memory.
 import * as THREE from 'three';
+import { clonePbr } from './assets';
 
 const seeded = (s: number) => {
   let v = s % 2147483647;
@@ -22,6 +23,9 @@ const finish = (c: HTMLCanvasElement, rx = 1, ry = 1, srgb = true) => {
 
 // 1. Flemish-bond Brick (Victorian Red Oxblood OR London Yellow Stock Brick)
 export const brickTex = (variant: 'red' | 'yellow' | 'soot', rx = 2, ry = 2): TexPair => {
+  const realKey = variant === 'yellow' ? 'brick_yellow' : 'brick_red';
+  const real = clonePbr(realKey, rx, ry);
+  if (real) return { map: real.map as THREE.CanvasTexture, bump: real.bump as THREE.CanvasTexture };
   const key = `brick_${variant}_${rx}_${ry}`;
   if (CACHE.has(key)) return CACHE.get(key) as TexPair;
   const W = 512, H = 512;
@@ -89,6 +93,8 @@ export const brickTex = (variant: 'red' | 'yellow' | 'soot', rx = 2, ry = 2): Te
 
 // 2. London Granite / Yorkstone Cobblestones
 export const cobbleTex = (rx = 5, ry = 5): TexPair => {
+  const real = clonePbr('cobble', rx, ry);
+  if (real) return { map: real.map as THREE.CanvasTexture, bump: real.bump as THREE.CanvasTexture };
   const key = `cobble_${rx}_${ry}`;
   if (CACHE.has(key)) return CACHE.get(key) as TexPair;
   const W = 512, H = 512;
@@ -127,6 +133,8 @@ export const cobbleTex = (rx = 5, ry = 5): TexPair => {
 
 // 3. Dressed Ashlar Canal Quay Stone (with optional dark mossy waterline band)
 export const quayStoneTex = (rx = 6, ry = 1): TexPair => {
+  const real = clonePbr('quay_stone', rx, ry);
+  if (real) return { map: real.map as THREE.CanvasTexture, bump: real.bump as THREE.CanvasTexture };
   const key = `quay_${rx}_${ry}`;
   if (CACHE.has(key)) return CACHE.get(key) as TexPair;
   const W = 512, H = 256;
@@ -163,6 +171,8 @@ export const quayStoneTex = (rx = 6, ry = 1): TexPair => {
 
 // 4. Welsh Slate Roof Tiles
 export const slateTex = (rx = 4, ry = 3): TexPair => {
+  const real = clonePbr('slate', rx, ry);
+  if (real) return { map: real.map as THREE.CanvasTexture, bump: real.bump as THREE.CanvasTexture };
   const key = `slate_${rx}_${ry}`;
   if (CACHE.has(key)) return CACHE.get(key) as TexPair;
   const W = 512, H = 512;
@@ -194,6 +204,8 @@ export const slateTex = (rx = 4, ry = 3): TexPair => {
 
 // 5. Oiled Hardwood Iroko Timber Decking (Rolling Bridge + benches)
 export const deckWoodTex = (rx = 1, ry = 1): TexPair => {
+  const real = clonePbr('deck_wood', rx, ry);
+  if (real) return { map: real.map as THREE.CanvasTexture, bump: real.bump as THREE.CanvasTexture };
   const key = `deck_${rx}_${ry}`;
   if (CACHE.has(key)) return CACHE.get(key) as TexPair;
   const W = 512, H = 512;

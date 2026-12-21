@@ -6,6 +6,7 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { checkerTileTex, subwayTileTex, deckWoodTex } from './textures';
 import { computeBridgeKinematics } from './bridge';
+import { ASSETS } from './assets';
 
 // Positioned in its own clean cutaway coordinates centered at x = 60, y = 0, z = 0
 export const WORKSHOP_ORIGIN: [number, number, number] = [60, 0, 0];
@@ -29,6 +30,9 @@ export const WorkshopAnalogy: React.FC<{ curl: number }> = ({ curl }) => {
   }, [chk]);
 
   const segs = computeBridgeKinematics(curl);
+  const vice = useMemo(() => ASSETS?.models.bench_vice_01?.clone() ?? null, []);
+  const wrench = useMemo(() => ASSETS?.models.combination_wrench?.clone() ?? null, []);
+  const hammer = useMemo(() => ASSETS?.models.cross_pein_hammer?.clone() ?? null, []);
   const plungerPush = curl * 0.85; // syringe plunger pushes right as curl rises!
   const benchY = 1.05;
 
@@ -222,12 +226,17 @@ export const WorkshopAnalogy: React.FC<{ curl: number }> = ({ curl }) => {
         })}
       </group>
 
-      {/* Small brass wrench + vintage copper oil can resting on workbench */}
-      <mesh position={[2.25, benchY + 0.05, 0.55]} rotation={[0, 0.55, Math.PI / 2]}>
-        <cylinderGeometry args={[0.035, 0.035, 0.85, 8]} />
-        <meshStandardMaterial color="#B8C2CC" metalness={0.9} roughness={0.22} />
-      </mesh>
-      <group position={[-0.25, benchY + 0.02, 0.62]}>
+      {/* Real CC0 Poly Haven GLTF Workshop Props: bench vise, steel wrench & cross-pein hammer! */}
+      {vice && (
+        <primitive object={vice} position={[2.25, benchY + 0.01, -0.58]} rotation={[0, -0.4, 0]} scale={2.2} />
+      )}
+      {wrench && (
+        <primitive object={wrench} position={[1.95, benchY + 0.025, 0.45]} rotation={[0, 0.55, 0]} scale={2.8} />
+      )}
+      {hammer && (
+        <primitive object={hammer} position={[-0.72, benchY + 0.03, 0.52]} rotation={[0, -0.35, 0]} scale={2.6} />
+      )}
+      <group position={[-0.18, benchY + 0.02, 0.62]}>
         <mesh position={[0, 0.14, 0]} castShadow>
           <cylinderGeometry args={[0.14, 0.17, 0.28, 14]} />
           <meshStandardMaterial color="#C8823A" metalness={0.86} roughness={0.26} />

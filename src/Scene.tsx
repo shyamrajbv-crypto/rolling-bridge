@@ -24,10 +24,13 @@ const Setup: React.FC<{ t: number }> = ({ t }) => {
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = THREE.PCFSoftShadowMap;
   useMemo(() => {
+    // Fallback RoomEnvironment only for interior/xray shots; exterior shots use real Poly Haven HDRI!
     const pm = new THREE.PMREMGenerator(gl);
-    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  }, [gl, scene]);
-  scene.environmentIntensity = shotNo(t) === 7 ? 0.35 : 0.24;
+    if (shotNo(t) === 6 || shotNo(t) === 7) {
+      scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = shotNo(t) === 7 ? 0.35 : 0.28;
+    }
+  }, [gl, scene, t]);
   const c = camAt(t);
   const cam = camera as THREE.PerspectiveCamera;
   cam.position.set(...c.p);

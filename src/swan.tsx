@@ -81,36 +81,29 @@ export const SculptedSwan: React.FC<{ pos: [number, number, number]; rotY?: numb
         <sphereGeometry args={[0.14, 14, 12]} />
       </mesh>
 
-      {/* Raised graceful wing shells + 20 individually sculpted overlapping feather blades! */}
+      {/* Sleek gracefully arched folded wing shells hugging flanks smoothly (zero spiky comb teeth!) */}
       {[-1, 1].map((side) => (
-        <group key={'wing' + side} position={[side * 0.14, 0.20, -0.02]} rotation={[0.18, side * 0.08, side * -0.32]}>
-          {/* Inner curved wing covert base */}
-          <mesh scale={[0.42, 0.62, 1.05]} material={creamCovert} castShadow>
-            <sphereGeometry args={[0.24, 14, 10]} />
+        <group key={'wing' + side} position={[side * 0.145, 0.19, -0.04]} rotation={[0.10, side * -0.08, side * -0.22]}>
+          {/* Inner sculpted wing covert mass */}
+          <mesh scale={[0.42, 0.56, 1.18]} material={creamCovert} castShadow>
+            <sphereGeometry args={[0.25, 16, 12]} />
           </mesh>
-          {/* Tier 1: upper covert feathers */}
-          {[0, 1, 2, 3].map((fi) => (
-            <mesh
-              key={'c' + fi}
-              geometry={featherGeo}
-              position={[side * 0.04, 0.11 - fi * 0.02, 0.04 - fi * 0.095]}
-              rotation={[Math.PI * 0.56 - fi * 0.08, side * 0.15, side * -0.1]}
-              scale={[0.88, 0.72, 1.0]}
-              material={whiteFeather}
-              castShadow
-            />
-          ))}
-          {/* Tier 2: long arched primary flight tips */}
-          {[0, 1, 2, 3, 4].map((fi) => (
+          {/* Upper sleek overlapping feather mantle hugging backward */}
+          <mesh position={[side * 0.015, 0.06, -0.04]} rotation={[0.18, side * -0.1, side * -0.12]} scale={[0.34, 0.42, 1.16]} material={whiteFeather} castShadow>
+            <sphereGeometry args={[0.23, 14, 12]} />
+          </mesh>
+          {/* Smooth tapered primary flight feather tips sweeping gently toward tail */}
+          {[0, 1, 2].map((fi) => (
             <mesh
               key={'p' + fi}
-              geometry={featherGeo}
-              position={[side * 0.025, 0.14 + fi * 0.012, -0.08 - fi * 0.075]}
-              rotation={[Math.PI * 0.42 - fi * 0.10, side * 0.1, side * -0.14]}
-              scale={[1.05, 1.02, 1.0]}
-              material={fi % 2 === 0 ? whiteFeather : creamCovert}
+              position={[side * (0.045 - fi * 0.012), 0.08 + fi * 0.032, -0.20 - fi * 0.06]}
+              rotation={[Math.PI * 0.46 - fi * 0.07, side * -0.14, side * -0.18]}
+              scale={[0.35, 1.0, 0.85]}
+              material={fi === 1 ? creamCovert : whiteFeather}
               castShadow
-            />
+            >
+              <coneGeometry args={[0.11, 0.34, 10]} />
+            </mesh>
           ))}
         </group>
       ))}

@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { cobbleTex, quayStoneTex, deckWoodTex, awningTex } from './textures';
 import { waveHeight, waveSlope } from './water';
+import { ASSETS } from './assets';
 
 let SMOKE_TEX: THREE.CanvasTexture | null = null;
 const smokeTex = () => {
@@ -372,29 +373,30 @@ export const LondonPlaneTree: React.FC<{ pos: [number, number, number]; scale?: 
   );
 };
 
-// Oak Cargo Barrel & Shipping Crate cluster (quay storytelling props!)
-export const CargoCluster: React.FC<{ pos: [number, number, number]; rotY?: number }> = ({ pos, rotY = 0 }) => (
-  <group position={pos} rotation={[0, rotY, 0]}>
-    <mesh position={[-0.38, 0.42, 0]} castShadow receiveShadow>
-      <cylinderGeometry args={[0.28, 0.25, 0.84, 12]} />
-      <meshStandardMaterial color="#7C5131" roughness={0.86} />
-    </mesh>
-    {[-0.2, 0.2].map((by, i) => (
-      <mesh key={i} position={[-0.38, 0.42 + by, 0]}>
-        <cylinderGeometry args={[0.285, 0.285, 0.055, 12]} />
-        <meshStandardMaterial color="#25282F" metalness={0.8} roughness={0.45} />
+// Real CC0 Poly Haven oak barrel_03 + wooden shipping crates (quay storytelling props!)
+export const CargoCluster: React.FC<{ pos: [number, number, number]; rotY?: number }> = ({ pos, rotY = 0 }) => {
+  const barrel = useMemo(() => ASSETS?.models.barrel_03?.clone() ?? null, []);
+  return (
+    <group position={pos} rotation={[0, rotY, 0]}>
+      {barrel ? (
+        <primitive object={barrel} position={[-0.38, 0, 0]} scale={1.1} />
+      ) : (
+        <mesh position={[-0.38, 0.42, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.28, 0.25, 0.84, 12]} />
+          <meshStandardMaterial color="#7C5131" roughness={0.86} />
+        </mesh>
+      )}
+      <mesh position={[0.38, 0.34, 0.14]} rotation={[0, 0.28, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.72, 0.68, 0.72]} />
+        <meshStandardMaterial color="#A88254" roughness={0.86} />
       </mesh>
-    ))}
-    <mesh position={[0.38, 0.34, 0.14]} rotation={[0, 0.28, 0]} castShadow receiveShadow>
-      <boxGeometry args={[0.72, 0.68, 0.72]} />
-      <meshStandardMaterial color="#A88254" roughness={0.86} />
-    </mesh>
-    <mesh position={[0.28, 0.88, -0.05]} rotation={[0, -0.45, 0]} castShadow>
-      <boxGeometry args={[0.48, 0.42, 0.48]} />
-      <meshStandardMaterial color="#916D43" roughness={0.88} />
-    </mesh>
-  </group>
-);
+      <mesh position={[0.28, 0.88, -0.05]} rotation={[0, -0.45, 0]} castShadow>
+        <boxGeometry args={[0.48, 0.42, 0.48]} />
+        <meshStandardMaterial color="#916D43" roughness={0.88} />
+      </mesh>
+    </group>
+  );
+};
 
 // Terracotta Flower Planter Box
 export const Planter: React.FC<{ pos: [number, number, number] }> = ({ pos }) => (
