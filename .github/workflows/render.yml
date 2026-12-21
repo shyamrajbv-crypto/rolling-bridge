@@ -44,7 +44,7 @@ jobs:
             npx remotion still src/index.ts Film "out/stills/${NAME}.png" \
               --frame="$FRAME" \
               --image-format=png \
-              --gl=swiftshader \
+              --gl=swangle \
               --props='{"noAudio":true}'
           done
       - name: Build 5-frame contact sheet
@@ -108,7 +108,7 @@ jobs:
             --codec=h264 \
             --crf=17 \
             --pixel-format=yuv420p \
-            --gl=swiftshader \
+            --gl=swangle \
             --concurrency=2 \
             --props='{"noAudio":true}'
       - uses: actions/upload-artifact@v4
