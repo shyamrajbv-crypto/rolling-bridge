@@ -1,0 +1,154 @@
+name: Render Rolling Bridge (Max Quality)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview = 5 full-res 1080x1920 PNG stills; full = 6-way parallel full max-quality MP4"
+        required: true
+        default: "preview"
+        type: choice
+        options:
+          - preview
+          - full
+
+jobs:
+  preview:
+    if: github.event.inputs.mode == 'preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system deps (Chromium libs, Pillow, numpy)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libgl1-mesa-dri mesa-utils libegl1 libgbm1 libasound2t64 libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libpango-1.0-0 libcairo2 >/dev/null
+          pip install -q pillow numpy
+      - name: Install npm deps
+        run: npm install --no-audit --no-fund
+      - name: Build audio mix (Ricks Clips -17.3 dB RMS)
+        run: python3 tools/build_mix.py
+      - name: Render 5 UN-NERFED 1080x1920 PNG Preview Frames
+        run: |
+          mkdir -p out/stills
+          for ITEM in "1_S1_Hook_f045:45" "2_S3_SkipperSwan_f600:600" "3_S4_OctagonCurl_f945:945" "4_S5A_WorkshopMirror_f1130:1130" "5_S5B_CyanXRay_f1310:1310"; do
+            NAME="${ITEM%%:*}"
+            FRAME="${ITEM##*:}"
+            echo "Rendering $NAME (frame $FRAME)..."
+            npx remotion still src/index.ts Film "out/stills/${NAME}.png" \
+              --frame="$FRAME" \
+              --image-format=png \
+              --gl=swiftshader \
+              --props='{"noAudio":true}'
+          done
+      - name: Build 5-frame contact sheet
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          files = [
+            "out/stills/1_S1_Hook_f045.png",
+            "out/stills/2_S3_SkipperSwan_f600.png",
+            "out/stills/3_S4_OctagonCurl_f945.png",
+            "out/stills/4_S5A_WorkshopMirror_f1130.png",
+            "out/stills/5_S5B_CyanXRay_f1310.png",
+          ]
+          imgs = [Image.open(f).convert("RGB").resize((540, 960), Image.LANCZOS) for f in files]
+          sheet = Image.new("RGB", (540 * 3, 960 * 2), (16, 20, 28))
+          positions = [(0, 0), (540, 0), (1080, 0), (270, 960), (810, 960)]
+          for im, (x, y) in zip(imgs, positions):
+            sheet.paste(im, (x, y))
+          sheet.save("out/preview_5frames.jpg", quality=92)
+          print("Saved out/preview_5frames.jpg")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-5frames
+          path: |
+            out/stills/*.png
+            out/preview_5frames.jpg
+          retention-days: 14
+
+  render_shard:
+    if: github.event.inputs.mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install system deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libgl1-mesa-dri mesa-utils libegl1 libgbm1 libasound2t64 libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libpango-1.0-0 libcairo2 >/dev/null
+      - name: Install npm deps
+        run: npm install --no-audit --no-fund
+      - name: Render shard ${{ matrix.shard }} (FULL UN-NERFED 1080x1920 @ 30fps, CRF 17)
+        run: |
+          TOTAL=1740
+          PARTS=6
+          PER=$((TOTAL / PARTS))
+          START=$((${{ matrix.shard }} * PER))
+          END=$((START + PER - 1))
+          if [ "${{ matrix.shard }}" -eq 5 ]; then END=$((TOTAL - 1)); fi
+          mkdir -p out/shards
+          npx remotion render src/index.ts Film "out/shards/shard_${{ matrix.shard }}.mp4" \
+            --frames="${START}-${END}" \
+            --image-format=png \
+            --codec=h264 \
+            --crf=17 \
+            --pixel-format=yuv420p \
+            --gl=swiftshader \
+            --concurrency=2 \
+            --props='{"noAudio":true}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/shards/shard_${{ matrix.shard }}.mp4
+          retention-days: 7
+
+  assemble:
+    if: github.event.inputs.mode == 'full'
+    needs: render_shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg & numpy
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q numpy
+      - name: Download all 6 shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: out/shards
+          merge-multiple: true
+      - name: Build final audio mix & mux RollingBridge_v1.mp4
+        run: |
+          python3 tools/build_mix.py
+          printf "file 'out/shards/shard_%d.mp4'\n" 0 1 2 3 4 5 > concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -c copy out/video_only.mp4
+          ffmpeg -y -i out/video_only.mp4 -i public/mix.wav \
+            -c:v copy -c:a aac -b:a 256k -ar 48000 -shortest \
+            out/RollingBridge_v1.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of default=noprint_wrappers=1 out/RollingBridge_v1.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RollingBridge_v1
+          path: out/RollingBridge_v1.mp4
+          retention-days: 30

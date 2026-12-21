@@ -1,0 +1,63 @@
+{
+  "_readme": "Project identity for The Bridge That Walks Away (Ricks Clips / Segment Zero Mode).",
+  "channel": {
+    "name": "",
+    "handle": "",
+    "watermark_mode": "off",
+    "cta_mode": "gen2_comment_bar",
+    "cta_keyword": "ZERO"
+  },
+  "style_mode": "ricks_clips",
+  "host": {
+    "use_host": false,
+    "name": "",
+    "role": "Brand-new cast per story (no recurring host).",
+    "head_shape": "wide egg",
+    "head_tilt_deg": 3,
+    "hero_marker": "Amber-gold hard hat on ENGINEER",
+    "costume": "Double-breasted navy wool pea-coat with brass buttons, crisp white shirt collar, rolled blueprint",
+    "colors": {
+      "head": "#FAF5EF",
+      "head_warm": "#FAF1E4",
+      "body": "#1E2A44",
+      "accent": "#F0AE2D",
+      "line": "#211C1E",
+      "sun_highlight": "#FFF9B6"
+    },
+    "outline_px_at_1080w": 7,
+    "default_expression": "deadpan stoic (flat line mouth, calm dots)",
+    "signature_expression": "smug grin (closed arcs, corner smirk)"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "voice_name": "TBD (user supplying custom take later)",
+    "voice_id": "",
+    "model": "eleven_v3",
+    "accent": "American",
+    "persona": "young adult male, warm and conversational, fast crisp storytelling",
+    "target_wpm": 235,
+    "language": "English",
+    "commercial_use_confirmed": false
+  },
+  "captions": {
+    "chunk_words": "1-2 (max 3)",
+    "y_band_pct": [68.0, 71.1],
+    "font_px_at_1920h": 58,
+    "keep_punctuation": true
+  },
+  "audio": {
+    "mean_rms_db": -17.3,
+    "peak_db_range": [-2.4, -1.2],
+    "spread_p90_p10_db": [12.8, 14.4],
+    "pre_punch_micro_duck_ms": [60, 120]
+  },
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "workspace": {
+    "projects_folder": "/data/user/0/ai.antigem/files/home/moonnnar/new video try1/moonnartrain/newtrial/uncensored",
+    "renders_folder": "/data/user/0/ai.antigem/files/home/moonnnar/new video try1/moonnartrain/newtrial/uncensored/renders"
+  }
+}

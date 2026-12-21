@@ -1,0 +1,228 @@
+// Master timing, camera choreography, lighting palettes, and kinematic curves for "The Bridge That Walks Away".
+// Every cut & action ties straight to src/words.json so swapping in a real ElevenLabs take re-times cleanly.
+export type V3 = [number, number, number];
+
+export const FPS = 30;
+export const DURATION = 58.0; // 1,740 frames @ 30fps
+
+export const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+export const smooth = (v: number) => { const c = clamp(v); return c * c * (3 - 2 * c); };
+export const easeInOutCubic = (v: number) => {
+  const c = clamp(v);
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+};
+
+// Shot boundaries anchored to src/words.json (~238.5 WPM placeholder)
+export const CUTS = [
+  0.00,  // S1: Hook (0.00 - 4.12)
+  4.12,  // S2: Establishing cramped Paddington Basin (4.12 - 16.45)
+  16.45, // S3: Skipper glare & swan passing beneath flat bridge (16.45 - 22.12)
+  22.12, // S4A: Engineer steps to control kiosk & hits ONE button (22.12 - 26.00)
+  26.00, // S4B: Steam flash wipe -> Bridge curls into full 6m octagon! (26.00 - 32.22)
+  32.22, // S5A: Glossy checkered workshop syringe + wooden caterpillar analogy (32.22 - 38.84)
+  38.84, // S5B: Blueprint cyan X-ray cutaway showing 14 chrome rams (38.84 - 45.62)
+  45.62, // S6: Archival museum proof card (B&W Paddington Basin 2004) (45.62 - 51.50)
+  51.50, // S7: Golden-hour sunset finale + boat glides through + Gen 2 COMMENT ZERO CTA (51.50 - 58.00)
+];
+
+export const shotNo = (t: number): number => {
+  for (let i = CUTS.length - 1; i >= 0; i--) if (t >= CUTS[i]) return i + 1;
+  return 1;
+};
+export const shotStart = (t: number): number => CUTS[shotNo(t) - 1];
+
+// World time-of-day mood per shot
+export type Tod = 'day' | 'overcast' | 'afternoon' | 'workshop' | 'xray' | 'archival' | 'backlit';
+export const todOf = (n: number): Tod => {
+  if (n === 1) return 'day';
+  if (n === 2) return 'overcast';
+  if (n === 3) return 'day';
+  if (n === 4) return 'afternoon';
+  if (n === 5) return 'afternoon';
+  if (n === 6) return 'workshop';
+  if (n === 7) return 'xray';
+  if (n === 8) return 'archival';
+  return 'backlit';
+};
+
+export type Palette = {
+  skyTop: string; skyBot: string; fog: string; fogNear: number; fogFar: number;
+  sun: string; sunI: number; hemiTop: string; hemiBot: string; hemi: number;
+  amb: string; ambI: number; exp: number; nightGlow: number;
+};
+
+export const palette = (t: number): Palette => {
+  const n = shotNo(t), tod = todOf(n);
+  if (tod === 'overcast') return {
+    skyTop: '#567596', skyBot: '#B4C3D2', fog: '#A8B8C8', fogNear: 28, fogFar: 130,
+    sun: '#F6EEDF', sunI: 2.1, hemiTop: '#8C9EE8', hemiBot: '#5E5278', hemi: 1.1,
+    amb: '#DCE0FF', ambI: 0.52, exp: 1.05, nightGlow: 0.35,
+  };
+  if (tod === 'afternoon') return {
+    skyTop: '#36689E', skyBot: '#E8CBA4', fog: '#C8C0BA', fogNear: 32, fogFar: 135,
+    sun: '#FFE6BE', sunI: 2.75, hemiTop: '#8FA2F8', hemiBot: '#624C7A', hemi: 0.95,
+    amb: '#E2D8FF', ambI: 0.44, exp: 1.04, nightGlow: 0.65,
+  };
+  if (tod === 'workshop') return {
+    skyTop: '#2D2430', skyBot: '#2D2430', fog: '#2E2532', fogNear: 18, fogFar: 55,
+    sun: '#FFE7C2', sunI: 1.5, hemiTop: '#6A70B8', hemiBot: '#463258', hemi: 0.65,
+    amb: '#D8CEFF', ambI: 0.35, exp: 1.08, nightGlow: 1.0,
+  };
+  if (tod === 'xray') return {
+    skyTop: '#06121E', skyBot: '#0B2338', fog: '#081828', fogNear: 24, fogFar: 90,
+    sun: '#8CE6FF', sunI: 1.6, hemiTop: '#2E6A8F', hemiBot: '#0D2336', hemi: 0.85,
+    amb: '#8CE6FF', ambI: 0.3, exp: 1.02, nightGlow: 1.0,
+  };
+  if (tod === 'archival') return {
+    skyTop: '#4A7298', skyBot: '#D6D4CC', fog: '#B6BBC0', fogNear: 30, fogFar: 130,
+    sun: '#FFF2DC', sunI: 2.4, hemiTop: '#9AA4B8', hemiBot: '#5A5560', hemi: 0.95,
+    amb: '#E2E0DC', ambI: 0.45, exp: 1.02, nightGlow: 0.25,
+  };
+  if (tod === 'backlit') return {
+    skyTop: '#2E3A6C', skyBot: '#F29A52', fog: '#8A6378', fogNear: 28, fogFar: 120,
+    sun: '#FFAE5C', sunI: 2.95, hemiTop: '#645AC8', hemiBot: '#3E2852', hemi: 0.72,
+    amb: '#C8B4F2', ambI: 0.30, exp: 1.06, nightGlow: 2.2,
+  };
+  // Crisp London morning daylight (S1, S3)
+  return {
+    skyTop: '#3E72AA', skyBot: '#D9DFEA', fog: '#AEBFD2', fogNear: 32, fogFar: 135,
+    sun: '#FFF4DE', sunI: 2.65, hemiTop: '#8C98FF', hemiBot: '#6A588C', hemi: 0.98,
+    amb: '#DCDFFF', ambI: 0.46, exp: 1.05, nightGlow: 0.3,
+  };
+};
+
+// Sun direction (points TOWARD sun/moon)
+export const sunDir = (t: number): V3 => {
+  const n = shotNo(t);
+  if (n === 9) return [0.35, 0.22, -0.91]; // Low golden-hour backlit sun behind buildings & octagon!
+  if (n === 7) return [0.3, 0.7, 0.65];
+  if (n === 6) return [0.15, 0.85, 0.5];
+  return [0.68, 0.58, 0.45]; // Side-lit daylight throwing elongated shadows across cobbles!
+};
+
+// Hero Rolling Bridge curl state (0 = flat 12m walkway, 1 = closed octagon resting on West bank!)
+export const bridgeCurl = (t: number): number => {
+  const n = shotNo(t);
+  if (n === 1) return 0.08 + smooth((t - 1.8) / 2.2) * 0.14; // Teasing slight hint of lifting on hook!
+  if (n === 2 || n === 3 || n === 4) return 0.0;            // Completely ordinary flat bridge!
+  if (n === 5) return easeInOutCubic((t - 26.4) / 4.8);      // Smooth theatrical curl into full octagon!
+  if (n === 6) return 0.15 + easeInOutCubic((t - 33.4) / 4.6) * 0.82; // Syringe pushes caterpillar to curl!
+  if (n === 7) return 0.58 + Math.sin((t - 38.8) * 1.1) * 0.14; // Dynamic X-ray breathing curl!
+  if (n === 8) return 1.0;                                   // Complete octagon archival proof!
+  return 1.0;                                                // S7 Golden-hour triumphant open canal!
+};
+
+// Narrowboat "ROSE & CROWN" position along canal
+export const boatPose = (t: number): { x: number; z: number } => {
+  const n = shotNo(t);
+  if (n === 1) return { x: 1.5, z: -13.5 };
+  if (n === 2) return { x: 1.4, z: -12.8 + smooth((t - 4.12) / 10.0) * 4.2 };
+  if (n === 3) return { x: 1.4, z: -8.6 };
+  if (n === 4 || n === 5) return { x: 1.4, z: -8.4 };
+  if (n === 8) return { x: 1.4, z: -5.0 + smooth((t - 45.6) / 5.5) * 4.0 };
+  if (n === 9) return { x: 1.3, z: -4.2 + smooth((t - 51.5) / 6.0) * 9.6 }; // Glides right under open canal!
+  return { x: 1.4, z: -8.4 };
+};
+
+// 3D Canal Swan mascot position
+export const swanPose = (t: number): { x: number; z: number } => {
+  const n = shotNo(t);
+  if (n === 3) return { x: -1.5, z: -4.2 + smooth((t - 16.45) / 5.2) * 7.8 }; // Slides casually right under flat bridge!
+  if (n === 9) return { x: -1.4, z: -2.0 + smooth((t - 51.5) / 6.2) * 7.5 };
+  return { x: -1.8, z: 3.6 + Math.sin(t * 0.4) * 0.6 };
+};
+
+export type Cam = { p: V3; l: V3; f: number; r: number; fd: number; ap: number; near: number };
+
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+const lerp3 = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+
+export const camAt = (t: number): Cam => {
+  const n = shotNo(t);
+  const dt = t - CUTS[n - 1];
+  const dur = (n < CUTS.length ? CUTS[n] : DURATION) - CUTS[n - 1];
+  const u = clamp(dt / dur);
+
+  // S1 Hook: Dramatic low-angle London Paddington Basin hero shot!
+  // Shows red brick warehouse, glass tower, red phone box, striped pub awning, cobblestones, bridge, engineer & crowd!
+  if (n === 1) {
+    const k = smooth(u);
+    return {
+      p: lerp3([3.8, 3.6, 13.8], [1.6, 3.2, 11.4], k),
+      l: lerp3([-2.6, 3.3, -1.5], [-2.9, 3.1, -0.8], k),
+      f: 54, r: -0.015, fd: 13.5, ap: 9.0, near: 0.2,
+    };
+  }
+  // S2 Establishing cramped basin: wide sweeping dolly showing tall warehouses framing narrow canal & queuing narrowboat
+  if (n === 2) {
+    const k = smooth(u);
+    return {
+      p: lerp3([6.2, 6.2, 15.6], [-2.4, 4.6, 12.6], k),
+      l: lerp3([-1.2, 3.2, -3.5], [0.2, 2.4, -5.0], k),
+      f: 56, r: 0, fd: 16.0, ap: 9.5, near: 0.2,
+    };
+  }
+  // S3 Skipper glare & Swan gliding casually underneath flat bridge
+  if (n === 3) {
+    const k = smooth(u);
+    return {
+      p: lerp3([-2.8, 2.2, 5.2], [-1.8, 2.0, 4.6], k),
+      l: lerp3([0.5, 1.5, -5.2], [-0.4, 1.15, -2.2], k),
+      f: 50, r: 0, fd: 8.5, ap: 10.5, near: 0.2,
+    };
+  }
+  // S4A Engineer at Hydraulic Control Kiosk pressing ONE button
+  if (n === 4) {
+    const k = smooth(u);
+    return {
+      p: lerp3([-4.8, 2.55, 2.6], [-6.1, 2.25, 1.3], k),
+      l: lerp3([-7.6, 2.1, -2.1], [-7.6, 1.95, -2.2], k),
+      f: 48, r: 0, fd: 4.5, ap: 13.0, near: 0.15,
+    };
+  }
+  // S4B BIG PAYOFF: Rolling Bridge curling gracefully into its closed geometric octagon!
+  if (n === 5) {
+    const k = smooth(u);
+    return {
+      p: lerp3([4.6, 3.6, 12.2], [2.4, 3.8, 10.8], k),
+      l: lerp3([-4.6, 3.3, -0.4], [-5.2, 3.1, -0.1], k),
+      f: 54, r: 0, fd: 13.2, ap: 9.5, near: 0.2,
+    };
+  }
+  // S5A Workshop Analogy Cutaway (glossy checkered floor mirror reflection!)
+  if (n === 6) {
+    const k = smooth(u);
+    return {
+      p: lerp3([60.0, 2.15, 5.6], [60.2, 1.95, 4.75], k),
+      l: lerp3([60.15, 1.38, -0.35], [60.25, 1.48, -0.25], k),
+      f: 50, r: 0, fd: 5.5, ap: 12.0, near: 0.15,
+    };
+  }
+  // S5B Blueprint Cyan X-Ray Studio (bridge centered at x=120, y=0, z=0!)
+  if (n === 7) {
+    const k = smooth(u);
+    const ang = lerp(-0.35, 0.28, k);
+    const dist = 10.6;
+    return {
+      p: [120 + Math.sin(ang) * dist, 3.85, Math.cos(ang) * dist],
+      l: [119.2, 2.6, 0.0],
+      f: 50, r: 0, fd: 11.2, ap: 10.5, near: 0.2,
+    };
+  }
+  // S6 Archival Proof Card (Paddington Basin 2004 B&W framing)
+  if (n === 8) {
+    const k = smooth(u);
+    return {
+      p: lerp3([5.0, 4.8, 13.5], [3.6, 4.2, 11.6], k),
+      l: [-4.4, 3.2, -0.2],
+      f: 52, r: 0, fd: 14.0, ap: 9.0, near: 0.2,
+    };
+  }
+  // S7 Golden-Hour Sunset Finale: narrowboat sailing triumphantly past curled luminous octagon!
+  const k = smooth(u);
+  return {
+    p: lerp3([4.2, 3.4, 13.8], [1.8, 3.2, 12.6], k),
+    l: lerp3([-2.6, 3.2, -0.6], [-2.8, 3.1, 0.2], k),
+    f: 54, r: 0, fd: 14.5, ap: 9.2, near: 0.2,
+  };
+};
