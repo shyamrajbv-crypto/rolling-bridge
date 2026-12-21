@@ -16,7 +16,7 @@ export type LoadedAssets = {
   hdrSunset: THREE.DataTexture;
   waterNormals: THREE.Texture;
   pbr: Record<'brick_red' | 'brick_yellow' | 'cobble' | 'quay_stone' | 'slate' | 'deck_wood', PBRSet>;
-  models: Record<'barrel_03' | 'combination_wrench' | 'cross_pein_hammer' | 'bench_vice_01', THREE.Group>;
+  models: Record<'barrel_03' | 'combination_wrench' | 'cross_pein_hammer' | 'bench_vice_01' | 'metal_toolbox' | 'flathead_screwdriver' | 'pipe_wrench' | 'potted_plant_04' | 'planter_box_01', THREE.Group>;
 };
 
 let PROMISE: Promise<LoadedAssets> | null = null;
@@ -77,7 +77,7 @@ export const loadAllAssets = (): Promise<LoadedAssets> => {
   const gl = new GLTFLoader();
 
   const pbrKeys = ['brick_red', 'brick_yellow', 'cobble', 'quay_stone', 'slate', 'deck_wood'] as const;
-  const modelKeys = ['barrel_03', 'combination_wrench', 'cross_pein_hammer', 'bench_vice_01'] as const;
+  const modelKeys = ['barrel_03', 'combination_wrench', 'cross_pein_hammer', 'bench_vice_01', 'metal_toolbox', 'flathead_screwdriver', 'pipe_wrench', 'potted_plant_04', 'planter_box_01'] as const;
 
   PROMISE = Promise.all([
     loadHdr(rl, 'assets/hdr/day.hdr'),

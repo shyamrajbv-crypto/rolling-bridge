@@ -4,6 +4,7 @@
 //  - Set 2: Glossy checkered ceramic workshop analogy cutaway (x=60)
 //  - Set 3: Deep navy holographic blueprint X-ray studio (x=120)
 import React from 'react';
+import * as THREE from 'three';
 import { shotNo, bridgeCurl, boatPose, swanPose, V3 } from './cues';
 import { RollingBridge, BridgeAbutments } from './bridge';
 import { BrickWarehouse, CanalPub, GlassTower, RedPhoneBox, ControlKiosk, FarTrainShed } from './buildings';
@@ -47,23 +48,62 @@ export const fxLights = (t: number): FxLight[] => {
   return [];
 };
 
-// Glowing blueprint drafting grid for Set 3 (S5B Cyan X-Ray Studio at x = 120)
-const XRayStudio: React.FC<{ curl: number }> = ({ curl }) => (
-  <group position={[120, 0, 0]}>
-    <gridHelper args={[44, 44, '#56C2D7', '#1C4D66']} position={[0, 0.0, 0]} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
-      <planeGeometry args={[60, 60]} />
-      <meshBasicMaterial color="#071624" />
-    </mesh>
-    {/* Holographic water ribbon underneath */}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
-      <planeGeometry args={[11, 26]} />
-      <meshStandardMaterial color="#18607D" emissive="#18607D" emissiveIntensity={0.4} transparent opacity={0.45} />
-    </mesh>
-    {/* Hero X-Ray Bridge floating clearly at center frame */}
-    <RollingBridge curl={curl} xray pos={[-5.4, 1.1, 0]} scale={1.08} />
-  </group>
-);
+// BLOCKBUSTER Holographic CAD Engineering Studio for Set 3 (S5B Cyan X-Ray at x = 120)
+// Includes ghosted Paddington quay walls, narrowboat silhouette gliding beneath, floor protractor angle arc & floating telemetry rings!
+const XRayStudio: React.FC<{ curl: number; t: number }> = ({ curl, t }) => {
+  const pulse = 0.5 + 0.5 * Math.sin(t * 4.5);
+  return (
+    <group position={[120, 0, 0]}>
+      <gridHelper args={[48, 48, '#56C2D7', '#133C54']} position={[0, 0.0, 0]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+        <planeGeometry args={[70, 70]} />
+        <meshBasicMaterial color="#05111D" />
+      </mesh>
+      {/* Glowing concentric CAD floor protractor / compass rings */}
+      {[5.5, 8.2, 11.4].map((r, i) => (
+        <mesh key={'pr' + i} rotation={[-Math.PI / 2, 0, 0]} position={[-1.6, 0.02, 0]}>
+          <ringGeometry args={[r, r + 0.08, 64]} />
+          <meshBasicMaterial color="#56C2D7" transparent opacity={0.34 - i * 0.08} />
+        </mesh>
+      ))}
+      {/* Glowing cyan arc marking the 8-segment octagon sweep (0 -> 315 deg!) */}
+      <mesh position={[-5.4, 3.05, -1.6]} rotation={[0, 0, 0]}>
+        <ringGeometry args={[3.9, 4.05, 48, 1, 0, Math.PI * 1.75 * Math.min(1, curl + 0.15)]} />
+        <meshBasicMaterial color="#63D584" transparent opacity={0.62} side={THREE.DoubleSide} />
+      </mesh>
+      {/* Ghosted holographic canal water ribbon */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.4, 0.04, 0]}>
+        <planeGeometry args={[10.5, 30]} />
+        <meshStandardMaterial color="#18607D" emissive="#18607D" emissiveIntensity={0.45} transparent opacity={0.38} />
+      </mesh>
+      {/* Ghosted wireframe quay walls on both banks for instant scale context! */}
+      {[-4.8, 4.8].map((wx, i) => (
+        <mesh key={'gw' + i} position={[wx, 0.55, 0]}>
+          <boxGeometry args={[1.4, 1.15, 22]} />
+          <meshBasicMaterial color="#2D8AA8" wireframe transparent opacity={0.25} />
+        </mesh>
+      ))}
+      {/* Ghosted narrowboat wireframe hull gliding through open clearance beneath! */}
+      <group position={[1.4, 0.48, -2.5 + ((t * 1.2) % 8.0) - 2.0]}>
+        <mesh>
+          <boxGeometry args={[1.9, 0.8, 8.2]} />
+          <meshBasicMaterial color="#63D584" wireframe transparent opacity={0.32} />
+        </mesh>
+        <mesh position={[0, 0.65, -0.3]}>
+          <boxGeometry args={[1.6, 0.72, 6.2]} />
+          <meshBasicMaterial color="#56C2D7" wireframe transparent opacity={0.26} />
+        </mesh>
+      </group>
+      {/* Pulsing holographic joint telemetry halo behind curling bridge */}
+      <mesh position={[-3.4, 2.2 + pulse * 0.15, -0.9]}>
+        <ringGeometry args={[0.42, 0.52, 24]} />
+        <meshBasicMaterial color="#F6C84C" transparent opacity={0.55 + pulse * 0.3} side={THREE.DoubleSide} />
+      </mesh>
+      {/* Hero X-Ray Bridge floating majestically at center frame */}
+      <RollingBridge curl={curl} xray pos={[-5.4, 1.12, 0]} scale={1.12} />
+    </group>
+  );
+};
 
 export const World: React.FC<{ t: number }> = ({ t }) => {
   const n = shotNo(t);
@@ -205,10 +245,10 @@ export const World: React.FC<{ t: number }> = ({ t }) => {
       )}
 
       {/* ==================== SET 2: GLOSSY CHECKERED WORKSHOP ANALOGY ==================== */}
-      {n === 6 && <WorkshopAnalogy curl={curl} />}
+      {n === 6 && <WorkshopAnalogy curl={curl} t={t} />}
 
       {/* ==================== SET 3: BLUEPRINT CYAN X-RAY STUDIO ==================== */}
-      {n === 7 && <XRayStudio curl={curl} />}
+      {n === 7 && <XRayStudio curl={curl} t={t} />}
     </>
   );
 };

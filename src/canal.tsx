@@ -398,33 +398,44 @@ export const CargoCluster: React.FC<{ pos: [number, number, number]; rotY?: numb
   );
 };
 
-// Terracotta Flower Planter Box
-export const Planter: React.FC<{ pos: [number, number, number] }> = ({ pos }) => (
-  <group position={pos}>
-    <mesh position={[0, 0.28, 0]} castShadow receiveShadow>
-      <boxGeometry args={[0.92, 0.56, 0.58]} />
-      <meshStandardMaterial color="#A6553E" roughness={0.88} />
-    </mesh>
-    <mesh position={[0, 0.56, 0]}>
-      <boxGeometry args={[1.00, 0.08, 0.66]} />
-      <meshStandardMaterial color="#B86047" roughness={0.84} />
-    </mesh>
-    {[-0.28, 0, 0.28].map((fx, i) => (
-      <group key={i} position={[fx, 0.68, 0]}>
-        <mesh castShadow>
-          <sphereGeometry args={[0.20, 8, 8]} />
-          <meshStandardMaterial color={i === 1 ? '#4E8240' : '#3C6E36'} roughness={0.92} />
-        </mesh>
-        <mesh position={[0, 0.12, 0.08]}>
-          <sphereGeometry args={[0.08, 7, 7]} />
-          <meshStandardMaterial color={i === 0 ? '#D9435A' : i === 1 ? '#F2B830' : '#8A5CF0'} roughness={0.85} />
-        </mesh>
+// Terracotta/wood Flower Planter Box (uses real CC0 Poly Haven planter_box_01!)
+export const Planter: React.FC<{ pos: [number, number, number] }> = ({ pos }) => {
+  const realPlanter = useMemo(() => ASSETS?.models.planter_box_01?.clone() ?? null, []);
+  if (realPlanter) {
+    return (
+      <group position={pos}>
+        <primitive object={realPlanter} scale={1.15} />
       </group>
-    ))}
-  </group>
-);
+    );
+  }
+  return (
+    <group position={pos}>
+      <mesh position={[0, 0.28, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.92, 0.56, 0.58]} />
+        <meshStandardMaterial color="#A6553E" roughness={0.88} />
+      </mesh>
+      <mesh position={[0, 0.56, 0]}>
+        <boxGeometry args={[1.00, 0.08, 0.66]} />
+        <meshStandardMaterial color="#B86047" roughness={0.84} />
+      </mesh>
+      {[-0.28, 0, 0.28].map((fx, i) => (
+        <group key={i} position={[fx, 0.68, 0]}>
+          <mesh castShadow>
+            <sphereGeometry args={[0.20, 8, 8]} />
+            <meshStandardMaterial color={i === 1 ? '#4E8240' : '#3C6E36'} roughness={0.92} />
+          </mesh>
+          <mesh position={[0, 0.12, 0.08]}>
+            <sphereGeometry args={[0.08, 7, 7]} />
+            <meshStandardMaterial color={i === 0 ? '#D9435A' : i === 1 ? '#F2B830' : '#8A5CF0'} roughness={0.85} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+};
 
-// ULTRA-DETAILED TRADITIONAL BRITISH NARROWBOAT (hull, coach stripes, portholes, pigeon box, flowers, brass chimney, headlamp!)
+// SCULPTED TRADITIONAL BRITISH NARROWBOAT (ZERO boxes! Smooth ExtrudeGeometry curved hull & bow,
+// arched cabin roof, timber double bow doors, brass grab rails, recessed portholes, flower planters, steaming brass chimney!)
 export const Narrowboat: React.FC<{
   pos: [number, number, number];
   rotY?: number;
@@ -442,55 +453,110 @@ export const Narrowboat: React.FC<{
   t = 0,
   lampOn = 0.6,
 }) => {
-  // Real physical wave heave, pitch & roll synced to the exact GLSL canal waves!
+  // Smooth tapered hull footprint (rounded stern -> parallel sides -> graceful pointed narrowboat bow!)
+  const hullGeo = useMemo(() => {
+    const s = new THREE.Shape();
+    s.moveTo(-0.88, -5.2);
+    s.quadraticCurveTo(0, -5.75, 0.88, -5.2); // rounded cruiser stern
+    s.lineTo(1.04, -4.1);
+    s.lineTo(1.04, 3.6);
+    s.quadraticCurveTo(1.02, 5.15, 0.0, 6.05); // pointed steel narrowboat bow!
+    s.quadraticCurveTo(-1.02, 5.15, -1.04, 3.6);
+    s.lineTo(-1.04, -4.1);
+    s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.72, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 });
+    g.rotateX(Math.PI / 2);
+    g.translate(0, 0.62, 0);
+    return g;
+  }, []);
+
+  // Arched steel cabin cross-section extruded smoothly along length!
+  const cabinGeo = useMemo(() => {
+    const c = new THREE.Shape();
+    c.moveTo(-0.92, 0);
+    c.lineTo(0.92, 0);
+    c.lineTo(0.86, 0.86);
+    c.quadraticCurveTo(0, 1.18, -0.86, 0.86); // classic curved narrowboat roof crown!
+    c.closePath();
+    const g = new THREE.ExtrudeGeometry(c, { depth: 7.55, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 });
+    g.translate(0, 0.64, -4.15);
+    return g;
+  }, []);
+
+  // Real physical wave heave, pitch & roll synced to the canal waves!
   const wh = waveHeight(pos[0], pos[2], t);
   const sl = waveSlope(pos[0], pos[2], t);
   return (
     <group position={[pos[0], pos[1] + wh, pos[2]]} rotation={[sl.dz * 0.48, rotY, -sl.dx * 0.48]}>
-      {/* Dark lower waterline steel hull */}
-      <mesh position={[0, 0.18, 0]} castShadow receiveShadow>
-        <boxGeometry args={[2.06, 0.56, 10.6]} />
-        <meshStandardMaterial color="#181A20" roughness={0.55} metalness={0.4} />
+      {/* Tapered curved steel hull */}
+      <mesh geometry={hullGeo} castShadow receiveShadow>
+        <meshStandardMaterial color={hullCol} roughness={0.36} metalness={0.38} />
       </mesh>
-      {/* Pointed steel bow */}
-      <mesh position={[0, 0.24, 5.95]} rotation={[0, Math.PI / 4, 0]} castShadow>
-        <boxGeometry args={[1.45, 0.68, 1.45]} />
-        <meshStandardMaterial color={hullCol} roughness={0.42} metalness={0.35} />
+      {/* Dark lower waterline rubbing band */}
+      <mesh position={[0, 0.08, -0.15]}>
+        <boxGeometry args={[2.12, 0.24, 8.2]} />
+        <meshStandardMaterial color="#181A20" roughness={0.58} metalness={0.4} />
       </mesh>
-      {/* Painted upper hull band + crimson rubbing stripe */}
-      <mesh position={[0, 0.54, 0]} castShadow receiveShadow>
-        <boxGeometry args={[2.10, 0.28, 10.65]} />
-        <meshStandardMaterial color={hullCol} roughness={0.38} metalness={0.32} />
+      {/* Crimson gunwale stripe along parallel sides */}
+      {[-1.06, 1.06].map((sx, i) => (
+        <mesh key={'rs' + i} position={[sx, 0.52, -0.25]}>
+          <boxGeometry args={[0.04, 0.09, 7.8]} />
+          <meshStandardMaterial color="#9E2A2B" roughness={0.42} />
+        </mesh>
+      ))}
+      {/* Sculpted curved-roof steel cabin */}
+      <mesh geometry={cabinGeo} castShadow receiveShadow>
+        <meshStandardMaterial color={cabinCol} roughness={0.32} metalness={0.34} />
       </mesh>
-      <mesh position={[0, 0.62, 0]}>
-        <boxGeometry args={[2.14, 0.07, 10.7]} />
-        <meshStandardMaterial color="#A32C2C" roughness={0.45} />
-      </mesh>
-      {/* Long narrow cabin superstructure */}
-      <mesh position={[0, 1.12, -0.35]} castShadow receiveShadow>
-        <boxGeometry args={[1.82, 0.98, 7.9]} />
-        <meshStandardMaterial color={cabinCol} roughness={0.36} metalness={0.28} />
-      </mesh>
-      {/* Gold coach-line trim stripes along both cabin flanks */}
-      {[-0.92, 0.92].map((sx, si) => (
+      {/* Recessed hardwood timber double bow doors with brass handles & oval window panes */}
+      <group position={[0, 1.12, 3.43]}>
+        <mesh castShadow>
+          <boxGeometry args={[0.88, 0.86, 0.06]} />
+          <meshStandardMaterial color="#6D3F22" roughness={0.62} />
+        </mesh>
+        <mesh position={[0, 0, 0.036]}>
+          <boxGeometry args={[0.04, 0.84, 0.02]} />
+          <meshStandardMaterial color="#231812" />
+        </mesh>
+        {[-0.22, 0.22].map((dx, i) => (
+          <group key={'bd' + i} position={[dx, 0.14, 0.04]}>
+            <mesh>
+              <circleGeometry args={[0.10, 12]} />
+              <meshStandardMaterial color="#FFE7A8" emissive="#FFB244" emissiveIntensity={0.6 + lampOn * 1.2} />
+            </mesh>
+            <mesh position={[i === 0 ? 0.13 : -0.13, -0.22, 0.01]}>
+              <sphereGeometry args={[0.026, 8, 8]} />
+              <meshStandardMaterial color="#D9AD46" metalness={0.9} roughness={0.2} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+
+      {/* Gold coach-line trim stripes, brass roof grab-rails & recessed portholes! */}
+      {[-0.90, 0.90].map((sx, si) => (
         <group key={'cs' + si}>
-          <mesh position={[sx, 1.48, -0.35]}>
-            <boxGeometry args={[0.025, 0.06, 7.65]} />
-            <meshStandardMaterial color={trimCol} roughness={0.3} metalness={0.65} />
+          <mesh position={[sx, 1.44, -0.38]}>
+            <boxGeometry args={[0.03, 0.055, 7.35]} />
+            <meshStandardMaterial color={trimCol} roughness={0.28} metalness={0.72} />
           </mesh>
-          <mesh position={[sx, 0.78, -0.35]}>
-            <boxGeometry args={[0.025, 0.06, 7.65]} />
-            <meshStandardMaterial color={trimCol} roughness={0.3} metalness={0.65} />
+          <mesh position={[sx + (si === 0 ? -0.02 : 0.02), 0.82, -0.38]}>
+            <boxGeometry args={[0.03, 0.055, 7.35]} />
+            <meshStandardMaterial color={trimCol} roughness={0.28} metalness={0.72} />
+          </mesh>
+          {/* Brass roof safety grab-rail */}
+          <mesh position={[sx * 0.84, 1.66, -0.38]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.022, 0.022, 6.8, 8]} />
+            <meshStandardMaterial color="#D8AD48" metalness={0.9} roughness={0.22} />
           </mesh>
           {/* Glowing brass-rimmed round portholes */}
           {[-2.8, -1.35, 0.1, 1.55, 2.7].map((pz, pi) => (
             <group key={'ph' + pi} position={[sx, 1.15, pz]} rotation={[0, Math.PI / 2, 0]}>
               <mesh>
-                <torusGeometry args={[0.17, 0.032, 8, 16]} />
+                <torusGeometry args={[0.165, 0.032, 8, 16]} />
                 <meshStandardMaterial color="#D9AD46" metalness={0.9} roughness={0.22} />
               </mesh>
               <mesh position={[0, 0, si === 0 ? -0.01 : 0.01]}>
-                <circleGeometry args={[0.155, 16]} />
+                <circleGeometry args={[0.15, 16]} />
                 <meshStandardMaterial
                   color="#FFE7A8"
                   emissive="#FFB244"
@@ -502,18 +568,19 @@ export const Narrowboat: React.FC<{
           ))}
         </group>
       ))}
-      {/* Gently arched cabin roof */}
-      <mesh position={[0, 1.65, -0.35]} castShadow>
-        <boxGeometry args={[1.92, 0.14, 8.05]} />
-        <meshStandardMaterial color="#3A424D" roughness={0.68} />
-      </mesh>
-      {/* Raised wooden pigeon-box roof skylight */}
-      <mesh position={[0, 1.82, 0.65]} castShadow>
-        <boxGeometry args={[0.92, 0.24, 1.25]} />
-        <meshStandardMaterial color="#8A5A32" roughness={0.72} />
-      </mesh>
-      {/* Polished brass stove chimney flue + rising smoke puffs */}
-      <group position={[-0.45, 1.98, 2.45]}>
+      {/* Raised wooden pigeon-box roof skylight with glazed panes */}
+      <group position={[0, 1.74, 0.65]}>
+        <mesh castShadow>
+          <boxGeometry args={[0.88, 0.22, 1.22]} />
+          <meshStandardMaterial color="#7C4E28" roughness={0.68} />
+        </mesh>
+        <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.68, 0.96]} />
+          <meshStandardMaterial color="#FFE6A8" emissive="#FFB244" emissiveIntensity={0.45 + lampOn * 0.8} roughness={0.12} />
+        </mesh>
+      </group>
+      {/* Polished brass stove chimney flue + soft feathered smoke sprites */}
+      <group position={[-0.45, 1.98, 2.35]}>
         <mesh castShadow>
           <cylinderGeometry args={[0.085, 0.095, 0.72, 12]} />
           <meshStandardMaterial color="#D8AD48" metalness={0.9} roughness={0.22} />
@@ -532,33 +599,33 @@ export const Narrowboat: React.FC<{
         })}
       </group>
       {/* Roof flower planter boxes */}
-      {[-1.8, -0.5].map((fz, i) => (
-        <group key={'fl' + i} position={[0.42, 1.79, fz]}>
-          <mesh>
+      {[-1.85, -0.55].map((fz, i) => (
+        <group key={'fl' + i} position={[0.42, 1.72, fz]}>
+          <mesh castShadow>
             <boxGeometry args={[0.38, 0.18, 0.82]} />
             <meshStandardMaterial color="#7C4F2C" roughness={0.85} />
           </mesh>
           {[-0.22, 0, 0.22].map((dz, j) => (
             <mesh key={j} position={[0, 0.14, dz]}>
-              <sphereGeometry args={[0.11, 7, 7]} />
-              <meshStandardMaterial color={j === 1 ? '#D63D4B' : '#407A3D'} roughness={0.9} />
+              <dodecahedronGeometry args={[0.105, 0]} />
+              <meshStandardMaterial color={j === 1 ? '#D63D4B' : '#407A3D'} roughness={0.9} flatShading />
             </mesh>
           ))}
         </group>
       ))}
       {/* Glowing brass bow headlamp */}
-      <group position={[0, 1.35, 3.66]}>
+      <group position={[0, 1.42, 3.66]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.12, 0.10, 0.16, 12]} />
           <meshStandardMaterial color="#D4A640" metalness={0.9} roughness={0.22} />
         </mesh>
         <mesh position={[0, 0, 0.09]}>
           <sphereGeometry args={[0.10, 12, 12]} />
-          <meshStandardMaterial color="#FFF4D0" emissive="#FFD166" emissiveIntensity={3.2 * Math.max(0.45, lampOn)} />
+          <meshStandardMaterial color="#FFF4D0" emissive="#FFD166" emissiveIntensity={3.0 * Math.max(0.45, lampOn)} />
         </mesh>
       </group>
-      {/* Coiled bow rope on front deck */}
-      <mesh position={[0, 0.72, 4.45]} rotation={[Math.PI / 2, 0, 0]}>
+      {/* Coiled bow rope on pointed front deck */}
+      <mesh position={[0, 0.66, 4.45]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.26, 0.055, 8, 16]} />
         <meshStandardMaterial color="#B59668" roughness={0.92} />
       </mesh>

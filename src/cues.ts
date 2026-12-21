@@ -83,11 +83,11 @@ export const palette = (t: number): Palette => {
     sun: '#FFAE5C', sunI: 2.95, hemiTop: '#645AC8', hemiBot: '#3E2852', hemi: 0.72,
     amb: '#C8B4F2', ambI: 0.30, exp: 1.06, nightGlow: 2.2,
   };
-  // Crisp London morning daylight (S1, S3)
+  // Crisp London morning daylight (S1, S3) — warm natural hemi fill so Mute Swan stays crisp white!
   return {
-    skyTop: '#3E72AA', skyBot: '#D9DFEA', fog: '#AEBFD2', fogNear: 32, fogFar: 135,
-    sun: '#FFF4DE', sunI: 2.65, hemiTop: '#8C98FF', hemiBot: '#6A588C', hemi: 0.98,
-    amb: '#DCDFFF', ambI: 0.46, exp: 1.05, nightGlow: 0.3,
+    skyTop: '#3E72AA', skyBot: '#D9DFEA', fog: '#B6C6D8', fogNear: 34, fogFar: 140,
+    sun: '#FFF4DE', sunI: 2.75, hemiTop: '#B0C8E8', hemiBot: '#6C6074', hemi: 0.92,
+    amb: '#E8ECFF', ambI: 0.48, exp: 1.04, nightGlow: 0.3,
   };
 };
 
@@ -188,24 +188,24 @@ export const camAt = (t: number): Cam => {
       f: 56, r: 0, fd: 16.5, ap: 4.4, near: 0.2,
     };
   }
-  // S5A Workshop Analogy Cutaway (full syringe plunger + tool pegboard + blueprint + curling caterpillar + planar mirror!)
+  // S5A Workshop Analogy Cutaway — DRAMATIC 3/4 master-engineer's workbench angle showing depth across ALL real CC0 tools!
   if (n === 6) {
     const k = smooth(u);
     return {
-      p: lerp3([59.2, 2.38, 8.9], [59.5, 2.22, 8.1], k),
-      l: lerp3([59.55, 1.56, -0.3], [59.65, 1.60, -0.25], k),
-      f: 52, r: 0, fd: 8.8, ap: 4.5, near: 0.15,
+      p: lerp3([57.8, 2.72, 7.6], [58.9, 2.48, 6.8], k),
+      l: lerp3([60.05, 1.50, -0.35], [60.20, 1.55, -0.30], k),
+      f: 52, r: 0, fd: 7.9, ap: 4.2, near: 0.15,
     };
   }
-  // S5B Blueprint Cyan X-Ray Studio — ENTIRE curling 8-segment X-ray bridge centered squarely between pills!
+  // S5B Blueprint Cyan X-Ray Studio — DRAMATIC low 3/4 CAD orbit with holographic canal walls, narrowboat & protractor arc!
   if (n === 7) {
     const k = smooth(u);
-    const ang = lerp(-0.22, 0.22, k);
-    const dist = 17.5;
+    const ang = lerp(-0.56, 0.38, k);
+    const dist = 16.4;
     return {
-      p: [117.6 + Math.sin(ang) * dist, 4.4, Math.cos(ang) * dist],
-      l: [117.4, 3.2, 0.0],
-      f: 52, r: 0, fd: 18.0, ap: 4.2, near: 0.2,
+      p: [117.6 + Math.sin(ang) * dist, 4.1, Math.cos(ang) * dist],
+      l: [117.4, 3.05, 0.0],
+      f: 52, r: 0, fd: 16.8, ap: 3.8, near: 0.2,
     };
   }
   // S6 Archival Proof Card (Paddington Basin 2004 B&W framing)
