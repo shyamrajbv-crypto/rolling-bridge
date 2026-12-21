@@ -704,34 +704,112 @@ export const ControlKiosk: React.FC<{
   );
 };
 
-// 6. Distant Victorian Arched Iron Train-Shed Silhouette (Paddington Station horizon landmark!)
-export const FarTrainShed: React.FC<{ pos: [number, number, number] }> = ({ pos }) => (
-  <group position={pos}>
-    {[-14, 0, 14].map((ox, i) => (
-      <group key={'ts' + i} position={[ox, 0, 0]}>
-        <mesh position={[0, 4.5, 0]}>
-          <boxGeometry args={[13.2, 9.0, 12.0]} />
-          <meshStandardMaterial color="#4A4E5A" roughness={0.9} />
+// 6. Detailed Victorian Paddington Station Train Shed (radial wrought-iron glazed vaults, brick piers & clock tower!)
+export const FarTrainShed: React.FC<{ pos: [number, number, number] }> = ({ pos }) => {
+  const br = useMemo(() => brickTex('soot', 4, 2), []);
+  return (
+    <group position={pos}>
+      {[-13.5, 0, 13.5].map((ox, i) => (
+        <group key={'ts' + i} position={[ox, 0, 0]}>
+          {/* Brick lower station facade */}
+          <mesh position={[0, 4.4, 0]}>
+            <boxGeometry args={[12.8, 8.8, 12.0]} />
+            <meshStandardMaterial map={br.map} bumpMap={br.bump} bumpScale={0.04} roughness={0.88} />
+          </mesh>
+          {/* Arched masonry vault surround */}
+          <mesh position={[0, 8.8, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[6.45, 6.45, 12.2, 24, 1, false, 0, Math.PI]} />
+            <meshStandardMaterial color="#38404E" roughness={0.72} metalness={0.5} />
+          </mesh>
+          {/* Recessed luminous iron-and-glass gable screen */}
+          <mesh position={[0, 8.8, 6.16]}>
+            <circleGeometry args={[5.55, 24, 0, Math.PI]} />
+            <meshStandardMaterial color="#8FB0CF" emissive="#4E6D8C" emissiveIntensity={0.42} roughness={0.25} metalness={0.55} />
+          </mesh>
+          {/* Radial wrought-iron arch spokes */}
+          {[-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2].map((ang, ai) => (
+            <mesh key={'rk' + ai} position={[Math.sin(ang) * 2.75, 8.8 + Math.cos(ang) * 2.75, 6.26]} rotation={[0, 0, -ang]}>
+              <boxGeometry args={[0.14, 5.5, 0.14]} />
+              <meshStandardMaterial color="#252A33" metalness={0.8} roughness={0.4} />
+            </mesh>
+          ))}
+          {/* Concentric iron arch ring */}
+          <mesh position={[0, 8.8, 6.27]}>
+            <torusGeometry args={[3.4, 0.11, 8, 24, Math.PI]} />
+            <meshStandardMaterial color="#252A33" metalness={0.8} roughness={0.4} />
+          </mesh>
+          {/* Outer heavy iron rim arch */}
+          <mesh position={[0, 8.8, 6.28]}>
+            <torusGeometry args={[5.62, 0.22, 8, 26, Math.PI]} />
+            <meshStandardMaterial color="#2C323D" metalness={0.8} roughness={0.42} />
+          </mesh>
+          {/* Vertical stone buttress pilasters between bays */}
+          {[-6.4, 6.4].map((px, pi) => (
+            <mesh key={'bp' + pi} position={[px, 5.2, 6.15]}>
+              <boxGeometry args={[0.92, 10.4, 0.92]} />
+              <meshStandardMaterial color="#9E9484" roughness={0.84} />
+            </mesh>
+          ))}
+          {/* Horizontal stone cornice band */}
+          <mesh position={[0, 8.85, 6.2]}>
+            <boxGeometry args={[13.6, 0.42, 0.7]} />
+            <meshStandardMaterial color="#B5AC9A" roughness={0.82} />
+          </mesh>
+          {/* Lower arched train tunnel openings */}
+          {[-3.2, 3.2].map((ax, ai) => (
+            <mesh key={'op' + ai} position={[ax, 2.8, 6.08]}>
+              <boxGeometry args={[3.8, 5.2, 0.18]} />
+              <meshStandardMaterial color="#1E242E" emissive="#E0A64A" emissiveIntensity={0.28} roughness={0.5} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* Iconic Victorian Station Clock Tower rising between sheds */}
+      <group position={[6.8, 0, -2.5]}>
+        <mesh position={[0, 12.5, 0]}>
+          <boxGeometry args={[4.4, 25.0, 4.4]} />
+          <meshStandardMaterial map={br.map} bumpMap={br.bump} bumpScale={0.04} roughness={0.86} />
         </mesh>
-        <mesh position={[0, 9.0, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[6.4, 6.4, 12.2, 20, 1, false, 0, Math.PI]} />
-          <meshStandardMaterial color="#3A4252" roughness={0.78} metalness={0.4} />
+        {/* Corner turrets & stone stringcourses */}
+        {[12.0, 18.0, 22.8].map((sy, i) => (
+          <mesh key={'ct' + i} position={[0, sy, 0]}>
+            <boxGeometry args={[4.85, 0.42, 4.85]} />
+            <meshStandardMaterial color="#C6BDA9" roughness={0.82} />
+          </mesh>
+        ))}
+        {/* Glowing Clock Faces */}
+        <mesh position={[0, 20.5, 2.26]}>
+          <circleGeometry args={[1.38, 20]} />
+          <meshStandardMaterial color="#FFF3CC" emissive="#FFD57A" emissiveIntensity={1.6} />
         </mesh>
-        {/* Glowing curved skylight arch face */}
-        <mesh position={[0, 9.0, 6.18]}>
-          <circleGeometry args={[5.4, 20, 0, Math.PI]} />
-          <meshStandardMaterial color="#7B96B2" emissive="#506C8A" emissiveIntensity={0.3} roughness={0.3} />
+        {/* Clock hands */}
+        <mesh position={[0, 20.92, 2.30]}>
+          <boxGeometry args={[0.12, 0.85, 0.06]} />
+          <meshStandardMaterial color="#1E1C1E" />
+        </mesh>
+        <mesh position={[0.32, 20.5, 2.30]} rotation={[0, 0, Math.PI * 0.5]}>
+          <boxGeometry args={[0.12, 0.65, 0.06]} />
+          <meshStandardMaterial color="#1E1C1E" />
+        </mesh>
+        {/* Steep slate pyramid spire & finial */}
+        <mesh position={[0, 28.2, 0]} rotation={[0, Math.PI / 4, 0]}>
+          <coneGeometry args={[3.45, 7.6, 4]} />
+          <meshStandardMaterial color="#2E3644" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 32.6, 0]}>
+          <cylinderGeometry args={[0.05, 0.11, 2.0, 8]} />
+          <meshStandardMaterial color="#D4A640" metalness={0.9} roughness={0.25} />
         </mesh>
       </group>
-    ))}
-    {/* Distant factory chimneys for skyline richness */}
-    <mesh position={[-26, 14, -4]}>
-      <cylinderGeometry args={[1.05, 1.85, 28, 12]} />
-      <meshStandardMaterial color="#584342" roughness={0.92} />
-    </mesh>
-    <mesh position={[28, 12, -6]}>
-      <cylinderGeometry args={[0.9, 1.6, 24, 12]} />
-      <meshStandardMaterial color="#4B4652" roughness={0.92} />
-    </mesh>
-  </group>
-);
+      {/* Distant brick industrial chimneys */}
+      <mesh position={[-25, 14, -4]}>
+        <cylinderGeometry args={[1.05, 1.85, 28, 12]} />
+        <meshStandardMaterial color="#584342" roughness={0.92} />
+      </mesh>
+      <mesh position={[28, 12, -6]}>
+        <cylinderGeometry args={[0.9, 1.6, 24, 12]} />
+        <meshStandardMaterial color="#4B4652" roughness={0.92} />
+      </mesh>
+    </group>
+  );
+};

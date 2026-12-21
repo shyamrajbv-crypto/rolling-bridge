@@ -39,20 +39,25 @@ export const CanalWater: React.FC<{ t: number; boatZ: number; boatX: number; swa
         <planeGeometry args={[12, 120]} />
         <meshStandardMaterial color="#0A1A20" roughness={1} />
       </mesh>
-      {/* Narrowboat bow foam V-wake */}
-      {[-1, 1].map((side) => (
-        <mesh key={'wk' + side} position={[boatX + side * 0.95, 0.035, boatZ + 3.8]} rotation={[-Math.PI / 2, 0, side * 0.34]}>
-          <planeGeometry args={[0.18, 5.4]} />
-          <meshBasicMaterial color="#E6F4F7" transparent opacity={0.34} depthWrite={false} />
-        </mesh>
-      ))}
-      {/* Swan trailing V-ripples */}
-      {[-1, 1].map((side) => (
-        <mesh key={'sw' + side} position={[-1.6 + side * 0.38, 0.03, swanZ - 1.1]} rotation={[-Math.PI / 2, 0, side * -0.28]}>
-          <planeGeometry args={[0.06, 1.8]} />
-          <meshBasicMaterial color="#EAF7FA" transparent opacity={0.42} depthWrite={false} />
-        </mesh>
-      ))}
+      {/* Subtle elliptical ripple rings around narrowboat & swan (no stiff bars!) */}
+      {[0, 1].map((ri) => {
+        const ph = (t * 0.5 + ri * 0.5) % 1;
+        return (
+          <mesh key={'sr' + ri} position={[-1.5, 0.032, swanZ - 0.15]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.38 + ph * 0.9, 0.44 + ph * 0.9, 28]} />
+            <meshBasicMaterial color="#DCEFF5" transparent opacity={(1 - ph) * 0.28} depthWrite={false} />
+          </mesh>
+        );
+      })}
+      {[0, 1].map((ri) => {
+        const ph = (t * 0.35 + ri * 0.5) % 1;
+        return (
+          <mesh key={'br' + ri} position={[boatX, 0.028, boatZ + 5.6]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.85 + ph * 1.4, 0.96 + ph * 1.4, 30]} />
+            <meshBasicMaterial color="#D8ECF2" transparent opacity={(1 - ph) * 0.22} depthWrite={false} />
+          </mesh>
+        );
+      })}
     </group>
   );
 };
@@ -305,46 +310,52 @@ export const BistroSet: React.FC<{ pos: [number, number, number]; umbrella?: boo
   );
 };
 
-// Layered multi-cluster London Plane Tree (rich stylized foliage, NOT a plain lollipop!)
+// Layered botanical London Plane Tree (rich multi-tuft foliage canopy — NOT smooth blobs!)
 export const LondonPlaneTree: React.FC<{ pos: [number, number, number]; scale?: number }> = ({
   pos, scale = 1,
-}) => (
-  <group position={pos} scale={scale}>
-    {/* Cast-iron square tree grate */}
-    <mesh position={[0, 0.02, 0]} receiveShadow>
-      <boxGeometry args={[1.45, 0.04, 1.45]} />
-      <meshStandardMaterial color="#2C3038" roughness={0.8} metalness={0.5} />
-    </mesh>
-    {/* Tapered mottled bark trunk */}
-    <mesh position={[0, 1.85, 0]} castShadow>
-      <cylinderGeometry args={[0.16, 0.28, 3.7, 10]} />
-      <meshStandardMaterial color="#6B5A49" roughness={0.94} />
-    </mesh>
-    {/* Branch stubs */}
-    <mesh position={[0.45, 3.1, 0.25]} rotation={[0.3, 0, -0.65]}>
-      <cylinderGeometry args={[0.07, 0.12, 1.35, 8]} />
-      <meshStandardMaterial color="#5E4F40" roughness={0.92} />
-    </mesh>
-    <mesh position={[-0.4, 3.3, -0.2]} rotation={[-0.25, 0, 0.58]}>
-      <cylinderGeometry args={[0.06, 0.11, 1.25, 8]} />
-      <meshStandardMaterial color="#5E4F40" roughness={0.92} />
-    </mesh>
-    {/* Multi-tone irregular foliage clusters */}
-    {[
-      [0, 4.4, 0, 1.42, '#4A783C'],
-      [-0.85, 3.9, 0.55, 1.05, '#3D6933'],
-      [0.92, 4.0, -0.42, 1.12, '#598A46'],
-      [0.15, 5.15, 0.35, 1.02, '#64964E'],
-      [-0.45, 4.65, -0.78, 0.96, '#436E38'],
-      [0.55, 3.85, 0.72, 0.90, '#4E7D3F'],
-    ].map(([lx, ly, lz, r, col], i) => (
-      <mesh key={i} position={[lx as number, ly as number, lz as number]} castShadow receiveShadow>
-        <dodecahedronGeometry args={[r as number, 1]} />
-        <meshStandardMaterial color={col as string} roughness={0.92} />
+}) => {
+  const tufts: [number, number, number, number, string][] = [
+    // Deep shaded lower interior foliage
+    [0, 4.05, 0, 0.85, '#2E562A'], [-0.65, 3.85, 0.35, 0.72, '#2B4E26'], [0.68, 3.82, -0.35, 0.76, '#325A2C'],
+    // Mid textured leaf tufts (16 angled clusters)
+    [-1.18, 4.15, 0.25, 0.56, '#467338'], [-0.95, 4.55, 0.68, 0.52, '#538240'], [-0.42, 4.1, 1.05, 0.54, '#3D6832'],
+    [0.28, 4.02, 1.12, 0.50, '#4F7E3D'], [0.95, 4.2, 0.78, 0.56, '#3F6B33'], [1.22, 4.35, 0.08, 0.54, '#568642'],
+    [0.88, 4.45, -0.82, 0.55, '#38622E'], [0.22, 4.25, -1.08, 0.58, '#4B783A'], [-0.55, 4.3, -0.95, 0.56, '#3A642F'],
+    [-1.08, 4.4, -0.45, 0.52, '#4E7C3C'], [-0.62, 4.95, 0.28, 0.55, '#5C8E46'], [0.42, 4.92, 0.45, 0.58, '#65984C'],
+    [0.72, 4.88, -0.28, 0.52, '#4D7B3B'], [-0.15, 5.05, -0.62, 0.56, '#477438'], [0.08, 5.38, 0.12, 0.58, '#72A456'],
+    [-0.48, 5.32, -0.18, 0.48, '#63944A'], [0.52, 5.25, 0.02, 0.46, '#6B9C50'], [-0.12, 5.65, -0.1, 0.42, '#7BAD5E'],
+    // Outer lively accent twigs
+    [-1.38, 4.55, 0.52, 0.34, '#609248'], [1.35, 4.72, 0.38, 0.34, '#6FA254'], [0.15, 5.82, 0.22, 0.30, '#82B565'],
+  ];
+  return (
+    <group position={pos} scale={scale}>
+      {/* Cast-iron square tree grate */}
+      <mesh position={[0, 0.02, 0]} receiveShadow>
+        <boxGeometry args={[1.45, 0.04, 1.45]} />
+        <meshStandardMaterial color="#2C3038" roughness={0.8} metalness={0.5} />
       </mesh>
-    ))}
-  </group>
-);
+      {/* Tapered mottled bark trunk + forked boughs */}
+      <mesh position={[0, 1.9, 0]} castShadow>
+        <cylinderGeometry args={[0.16, 0.29, 3.8, 10]} />
+        <meshStandardMaterial color="#685645" roughness={0.94} />
+      </mesh>
+      <mesh position={[0.45, 3.15, 0.25]} rotation={[0.3, 0, -0.65]}>
+        <cylinderGeometry args={[0.07, 0.13, 1.45, 8]} />
+        <meshStandardMaterial color="#5A4B3C" roughness={0.92} />
+      </mesh>
+      <mesh position={[-0.42, 3.28, -0.22]} rotation={[-0.25, 0, 0.58]}>
+        <cylinderGeometry args={[0.06, 0.12, 1.35, 8]} />
+        <meshStandardMaterial color="#5A4B3C" roughness={0.92} />
+      </mesh>
+      {tufts.map(([lx, ly, lz, r, col], i) => (
+        <mesh key={i} position={[lx, ly, lz]} rotation={[i * 0.7, i * 1.1, i * 0.4]} castShadow receiveShadow>
+          <icosahedronGeometry args={[r, 0]} />
+          <meshStandardMaterial color={col} roughness={0.9} flatShading />
+        </mesh>
+      ))}
+    </group>
+  );
+};
 
 // Oak Cargo Barrel & Shipping Crate cluster (quay storytelling props!)
 export const CargoCluster: React.FC<{ pos: [number, number, number]; rotY?: number }> = ({ pos, rotY = 0 }) => (

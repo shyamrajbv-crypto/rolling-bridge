@@ -127,7 +127,7 @@ export const boatPose = (t: number): { x: number; z: number } => {
 // 3D Canal Swan mascot position
 export const swanPose = (t: number): { x: number; z: number } => {
   const n = shotNo(t);
-  if (n === 3) return { x: -1.5, z: -4.2 + smooth((t - 16.45) / 5.2) * 7.8 }; // Slides casually right under flat bridge!
+  if (n === 3) return { x: -1.5, z: -2.6 + smooth((t - 16.45) / 5.2) * 5.6 }; // Slides cleanly under bridge right in center frame!
   if (n === 9) return { x: -1.4, z: -2.0 + smooth((t - 51.5) / 6.2) * 7.5 };
   return { x: -1.8, z: 3.6 + Math.sin(t * 0.4) * 0.6 };
 };
@@ -143,86 +143,85 @@ export const camAt = (t: number): Cam => {
   const dur = (n < CUTS.length ? CUTS[n] : DURATION) - CUTS[n - 1];
   const u = clamp(dt / dur);
 
-  // S1 Hook: Dramatic low-angle London Paddington Basin hero shot!
-  // Shows red brick warehouse, glass tower, red phone box, striped pub awning, cobblestones, bridge, engineer & crowd!
+  // S1 Hook: Wide crisp hero establishing shot — whole Rolling Bridge, brick wharf, clock tower, engineer & crowd!
   if (n === 1) {
     const k = smooth(u);
     return {
-      p: lerp3([3.8, 3.6, 13.8], [1.6, 3.2, 11.4], k),
-      l: lerp3([-2.6, 3.3, -1.5], [-2.9, 3.1, -0.8], k),
-      f: 54, r: -0.015, fd: 13.5, ap: 9.0, near: 0.2,
+      p: lerp3([6.6, 5.2, 18.2], [4.2, 4.4, 15.8], k),
+      l: lerp3([-2.4, 3.2, -1.0], [-2.8, 3.1, -0.6], k),
+      f: 54, r: -0.012, fd: 18.5, ap: 4.5, near: 0.2,
     };
   }
   // S2 Establishing cramped basin: wide sweeping dolly showing tall warehouses framing narrow canal & queuing narrowboat
   if (n === 2) {
     const k = smooth(u);
     return {
-      p: lerp3([6.2, 6.2, 15.6], [-2.4, 4.6, 12.6], k),
-      l: lerp3([-1.2, 3.2, -3.5], [0.2, 2.4, -5.0], k),
-      f: 56, r: 0, fd: 16.0, ap: 9.5, near: 0.2,
+      p: lerp3([6.8, 6.8, 17.5], [-2.0, 5.0, 14.2], k),
+      l: lerp3([-1.2, 3.2, -3.5], [0.2, 2.5, -5.0], k),
+      f: 56, r: 0, fd: 18.0, ap: 4.8, near: 0.2,
     };
   }
-  // S3 Skipper glare & Swan gliding casually underneath flat bridge
+  // S3 Skipper glare & Swan gliding right underneath flat bridge — angled ABOVE/CLEAR of steel handrail!
   if (n === 3) {
     const k = smooth(u);
     return {
-      p: lerp3([-2.8, 2.2, 5.2], [-1.8, 2.0, 4.6], k),
-      l: lerp3([0.5, 1.5, -5.2], [-0.4, 1.15, -2.2], k),
-      f: 50, r: 0, fd: 8.5, ap: 10.5, near: 0.2,
+      p: lerp3([0.6, 4.35, 9.2], [0.2, 3.9, 8.2], k),
+      l: lerp3([-0.2, 1.55, -2.5], [-0.4, 1.45, -2.0], k),
+      f: 52, r: 0, fd: 11.2, ap: 4.6, near: 0.2,
     };
   }
   // S4A Engineer at Hydraulic Control Kiosk pressing ONE button
   if (n === 4) {
     const k = smooth(u);
     return {
-      p: lerp3([-4.8, 2.55, 2.6], [-6.1, 2.25, 1.3], k),
+      p: lerp3([-4.6, 2.6, 2.8], [-5.9, 2.3, 1.5], k),
       l: lerp3([-7.6, 2.1, -2.1], [-7.6, 1.95, -2.2], k),
-      f: 48, r: 0, fd: 4.5, ap: 13.0, near: 0.15,
+      f: 48, r: 0, fd: 4.8, ap: 7.5, near: 0.15,
     };
   }
-  // S4B BIG PAYOFF: Rolling Bridge curling gracefully into its closed geometric octagon!
+  // S4B BIG PAYOFF: Full closed 6m octagon + ENGINEER & all 3 shocked tourists unobstructed on cobblestone quay!
   if (n === 5) {
     const k = smooth(u);
     return {
-      p: lerp3([4.6, 3.6, 12.2], [2.4, 3.8, 10.8], k),
-      l: lerp3([-4.6, 3.3, -0.4], [-5.2, 3.1, -0.1], k),
-      f: 54, r: 0, fd: 13.2, ap: 9.5, near: 0.2,
+      p: lerp3([6.4, 4.4, 15.6], [4.6, 4.1, 14.0], k),
+      l: lerp3([-5.8, 3.2, 2.2], [-6.2, 3.1, 2.6], k),
+      f: 56, r: 0, fd: 16.5, ap: 4.4, near: 0.2,
     };
   }
-  // S5A Workshop Analogy Cutaway (glossy checkered floor mirror reflection!)
+  // S5A Workshop Analogy Cutaway (full syringe plunger + glowing tube + curling caterpillar + planar checkered mirror!)
   if (n === 6) {
     const k = smooth(u);
     return {
-      p: lerp3([60.0, 2.15, 5.6], [60.2, 1.95, 4.75], k),
-      l: lerp3([60.15, 1.38, -0.35], [60.25, 1.48, -0.25], k),
-      f: 50, r: 0, fd: 5.5, ap: 12.0, near: 0.15,
+      p: lerp3([59.8, 2.35, 7.6], [60.0, 2.2, 6.8], k),
+      l: lerp3([59.95, 1.52, -0.3], [60.05, 1.58, -0.25], k),
+      f: 50, r: 0, fd: 7.6, ap: 4.8, near: 0.15,
     };
   }
-  // S5B Blueprint Cyan X-Ray Studio (bridge centered at x=120, y=0, z=0!)
+  // S5B Blueprint Cyan X-Ray Studio — ENTIRE curling 8-segment X-ray bridge centered squarely between pills!
   if (n === 7) {
     const k = smooth(u);
-    const ang = lerp(-0.35, 0.28, k);
-    const dist = 10.6;
+    const ang = lerp(-0.22, 0.22, k);
+    const dist = 17.5;
     return {
-      p: [120 + Math.sin(ang) * dist, 3.85, Math.cos(ang) * dist],
-      l: [119.2, 2.6, 0.0],
-      f: 50, r: 0, fd: 11.2, ap: 10.5, near: 0.2,
+      p: [117.6 + Math.sin(ang) * dist, 4.4, Math.cos(ang) * dist],
+      l: [117.4, 3.2, 0.0],
+      f: 52, r: 0, fd: 18.0, ap: 4.2, near: 0.2,
     };
   }
   // S6 Archival Proof Card (Paddington Basin 2004 B&W framing)
   if (n === 8) {
     const k = smooth(u);
     return {
-      p: lerp3([5.0, 4.8, 13.5], [3.6, 4.2, 11.6], k),
-      l: [-4.4, 3.2, -0.2],
-      f: 52, r: 0, fd: 14.0, ap: 9.0, near: 0.2,
+      p: lerp3([6.2, 5.2, 16.0], [4.4, 4.4, 13.8], k),
+      l: [-4.6, 3.2, 0.2],
+      f: 52, r: 0, fd: 16.5, ap: 4.5, near: 0.2,
     };
   }
   // S7 Golden-Hour Sunset Finale: narrowboat sailing triumphantly past curled luminous octagon!
   const k = smooth(u);
   return {
-    p: lerp3([4.2, 3.4, 13.8], [1.8, 3.2, 12.6], k),
-    l: lerp3([-2.6, 3.2, -0.6], [-2.8, 3.1, 0.2], k),
-    f: 54, r: 0, fd: 14.5, ap: 9.2, near: 0.2,
+    p: lerp3([6.0, 3.9, 16.4], [3.6, 3.6, 14.6], k),
+    l: lerp3([-3.2, 3.2, 0.4], [-3.0, 3.1, 0.8], k),
+    f: 54, r: 0, fd: 16.5, ap: 4.5, near: 0.2,
   };
 };

@@ -20,8 +20,8 @@ export type FxLight = { pos: V3; col: string; i: number };
 export const fxLights = (t: number): FxLight[] => {
   const n = shotNo(t);
   if (n === 6) {
-    // Overhead brass pendant lamp in workshop cutaway
-    return [{ pos: [WORKSHOP_ORIGIN[0] + 0.2, 3.35, -0.15], col: '#FFD894', i: 24 }];
+    // Overhead brass pendant lamp in workshop cutaway (balanced so tile wall stays crisp!)
+    return [{ pos: [WORKSHOP_ORIGIN[0] + 0.2, 3.35, -0.15], col: '#FFE0A6', i: 11 }];
   }
   if (n === 7) {
     // Cyan X-ray studio hero glow
@@ -222,11 +222,11 @@ export const World: React.FC<{ t: number }> = ({ t }) => {
             </React.Fragment>
           ))}
 
-          {/* Wrought-Iron Quay Railings (clean opening left around bridge!) */}
-          <IronRailing pos={[-4.95, QUAY_Y, -9.8]} len={10.5} rotY={Math.PI * 0.5} />
-          <IronRailing pos={[-4.95, QUAY_Y, 9.8]} len={10.5} rotY={Math.PI * 0.5} />
-          <IronRailing pos={[4.95, QUAY_Y, -9.8]} len={10.5} rotY={Math.PI * 0.5} />
-          <IronRailing pos={[4.95, QUAY_Y, 9.8]} len={10.5} rotY={Math.PI * 0.5} />
+          {/* Wrought-Iron Quay Railings (wide clean viewing opening around bridge & crowd!) */}
+          <IronRailing pos={[-4.95, QUAY_Y, -10.8]} len={9.5} rotY={Math.PI * 0.5} />
+          <IronRailing pos={[-4.95, QUAY_Y, 12.6]} len={7.8} rotY={Math.PI * 0.5} />
+          <IronRailing pos={[4.95, QUAY_Y, -10.8]} len={9.5} rotY={Math.PI * 0.5} />
+          <IronRailing pos={[4.95, QUAY_Y, 12.6]} len={7.8} rotY={Math.PI * 0.5} />
 
           {/* Outdoor Café Bistro Tables, Park Benches, Planters, Cargo Clusters & London Plane Trees */}
           <BistroSet pos={[-9.2, QUAY_Y, 7.6]} umbrella />

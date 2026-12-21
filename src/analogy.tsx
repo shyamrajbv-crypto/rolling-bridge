@@ -33,10 +33,10 @@ export const WorkshopAnalogy: React.FC<{ curl: number }> = ({ curl }) => {
   const benchY = 1.05;
 
   const tubeCurve = useMemo(() => new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.35, benchY + 0.56, 0.05),
+    new THREE.Vector3(-0.32, benchY + 0.56, 0.05),
     new THREE.Vector3(0.05, benchY + 0.62, 0.25),
-    new THREE.Vector3(0.45, benchY + 0.42, 0.18),
-    new THREE.Vector3(0.85, benchY + 0.36, 0.0),
+    new THREE.Vector3(0.45, benchY + 0.42, 0.32),
+    new THREE.Vector3(0.95, benchY + 0.16, 0.14),
   ]), [benchY]);
 
   return (
@@ -48,8 +48,44 @@ export const WorkshopAnalogy: React.FC<{ curl: number }> = ({ curl }) => {
       {/* Cream subway-tile backsplash wall + timber wainscoting */}
       <mesh position={[0, 2.9, -2.6]} receiveShadow>
         <boxGeometry args={[12, 5.8, 0.2]} />
-        <meshStandardMaterial map={sub.map} bumpMap={sub.bump} bumpScale={0.02} roughness={0.35} />
+        <meshStandardMaterial color="#D4DADB" map={sub.map} bumpMap={sub.bump} bumpScale={0.025} roughness={0.55} />
       </mesh>
+      {/* Pinned blueprint schematic of the Rolling Bridge octagon + wooden pegboard tools! */}
+      <group position={[0.25, 2.55, -2.44]}>
+        <mesh>
+          <boxGeometry args={[2.3, 1.55, 0.04]} />
+          <meshStandardMaterial color="#1B3E5E" roughness={0.78} />
+        </mesh>
+        <mesh position={[0, 0, 0.03]}>
+          <ringGeometry args={[0.42, 0.49, 8]} />
+          <meshBasicMaterial color="#AEE8FF" />
+        </mesh>
+        {Array.from({ length: 8 }).map((_, i) => (
+          <mesh key={'sp' + i} position={[0, 0, 0.03]} rotation={[0, 0, (i * Math.PI) / 4]}>
+            <planeGeometry args={[0.022, 0.90]} />
+            <meshBasicMaterial color="#7AD4F5" />
+          </mesh>
+        ))}
+        {/* Corner brass thumbtacks */}
+        {[-1.02, 1.02].map((tx) => [-0.65, 0.65].map((ty) => (
+          <mesh key={`tk_${tx}_${ty}`} position={[tx, ty, 0.04]}>
+            <circleGeometry args={[0.04, 10]} />
+            <meshStandardMaterial color="#E0B44A" metalness={0.9} roughness={0.2} />
+          </mesh>
+        )))}
+      </group>
+      <group position={[-2.15, 2.35, -2.42]}>
+        <mesh>
+          <boxGeometry args={[1.55, 1.25, 0.06]} />
+          <meshStandardMaterial color="#78563A" roughness={0.82} />
+        </mesh>
+        {[-0.45, -0.05, 0.38].map((px, i) => (
+          <mesh key={'tl' + i} position={[px, -0.05, 0.06]} rotation={[0, 0, i === 2 ? 0.12 : 0]}>
+            <boxGeometry args={[0.08, i === 1 ? 0.68 : 0.52, 0.05]} />
+            <meshStandardMaterial color={i === 1 ? '#B8C2CC' : '#3C444F'} metalness={0.85} roughness={0.3} />
+          </mesh>
+        ))}
+      </group>
       <mesh position={[0, 0.65, -2.48]}>
         <boxGeometry args={[12, 1.3, 0.14]} />
         <meshStandardMaterial color="#3E5866" roughness={0.62} />
@@ -90,8 +126,8 @@ export const WorkshopAnalogy: React.FC<{ curl: number }> = ({ curl }) => {
           <meshStandardMaterial color="#C89B3C" metalness={0.88} roughness={0.28} side={THREE.DoubleSide} />
         </mesh>
         <mesh position={[0, -0.14, 0]}>
-          <sphereGeometry args={[0.18, 14, 14]} />
-          <meshStandardMaterial color="#FFF6D6" emissive="#FFBA52" emissiveIntensity={4.5} />
+          <sphereGeometry args={[0.16, 14, 14]} />
+          <meshStandardMaterial color="#FFF4D2" emissive="#FFBA52" emissiveIntensity={2.6} />
         </mesh>
       </group>
 

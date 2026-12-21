@@ -36,19 +36,19 @@ export const castAt = (t: number): Actor[] => {
   if (n === 1) {
     return [
       {
-        id: 'eng_1', pos: [-5.8, QUAY_Y, 3.8], s: 0.96,
+        id: 'eng_1', pos: [-5.6, QUAY_Y, 3.0], s: 0.96,
         spec: { ...ENGINEER, eyes: 'half', mouth: 'smirk', brow: 0.18, headRot: -0.10, propR: 'scroll', armR: -0.35, armL: 0.32 },
       },
       {
-        id: 'ta_1', pos: [-7.2, QUAY_Y, 5.2], s: 0.9,
+        id: 'ta_1', pos: [-7.0, QUAY_Y, 4.2], s: 0.9,
         spec: { ...TOURIST_A, eyes: 'ring', mouth: 'o', brow: -0.5, headRot: 0.12, armL: -0.45, armR: 0.45 },
       },
       {
-        id: 'tb_1', pos: [-5.6, QUAY_Y, 6.2], s: 0.9,
+        id: 'tb_1', pos: [-5.7, QUAY_Y, 5.2], s: 0.9,
         spec: { ...TOURIST_B, eyes: 'dot', mouth: 'line', brow: -0.25, headRot: -0.06, look: 0.5 },
       },
       {
-        id: 'tc_1', pos: [5.4, QUAY_Y, 3.4], s: 0.9,
+        id: 'tc_1', pos: [5.2, QUAY_Y, 2.8], s: 0.9,
         spec: { ...TOURIST_C, eyes: 'half', mouth: 'line', brow: 0.2, headRot: 0.08, look: -0.6 },
       },
     ];
@@ -113,23 +113,23 @@ export const castAt = (t: number): Actor[] => {
     const shC = t > 28.9;
     return [
       {
-        id: 'eng_5', pos: [-6.2, QUAY_Y, 3.6], s: 0.96,
+        id: 'eng_5', pos: [-6.1, QUAY_Y, 2.9], s: 0.96,
         spec: { ...ENGINEER, eyes: 'half', mouth: 'grin', brow: -0.22, headRot: -0.16, propR: 'scroll', armR: -0.55 },
       },
       {
-        id: 'ta_5', pos: [-7.8, QUAY_Y, 5.1], s: 0.92,
+        id: 'ta_5', pos: [-7.4, QUAY_Y, 4.4], s: 0.92,
         spec: shA
           ? { ...TOURIST_A, eyes: 'ring', mouth: 'open', brow: -0.7, headRot: -0.24, armL: -1.45, armR: 1.45, sweat: true }
           : { ...TOURIST_A, eyes: 'dot', mouth: 'line', brow: 0, look: 0.4 },
       },
       {
-        id: 'tb_5', pos: [-6.3, QUAY_Y, 5.5], s: 0.92,
+        id: 'tb_5', pos: [-5.9, QUAY_Y, 4.9], s: 0.92,
         spec: shB
           ? { ...TOURIST_B, eyes: 'ring', mouth: 'open', brow: -0.68, headRot: 0.22, armL: -1.5, armR: 1.5, sweat: true }
           : { ...TOURIST_B, eyes: 'dot', mouth: 'line', brow: 0, look: 0.4 },
       },
       {
-        id: 'tc_5', pos: [-4.9, QUAY_Y, 5.2], s: 0.92,
+        id: 'tc_5', pos: [-4.9, QUAY_Y, 4.2], s: 0.92,
         spec: shC
           ? { ...TOURIST_C, eyes: 'ring', mouth: 'open', brow: -0.65, headRot: -0.20, armL: -1.35, armR: 1.35, sweat: true }
           : { ...TOURIST_C, eyes: 'half', mouth: 'line', brow: 0.2, look: -0.3 },

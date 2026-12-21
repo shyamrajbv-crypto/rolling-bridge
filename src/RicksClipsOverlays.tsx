@@ -22,15 +22,15 @@ export const RicksPillBadge: React.FC<{
     <div style={{
       position: 'absolute', left: `${xPct}%`, top: `${yPct}%`,
       transform: `translate(-50%, -50%) scale(${scale})`,
-      backgroundColor: bg, border: `6px solid ${border}`, borderRadius: 999,
-      padding: '14px 36px', display: 'flex', alignItems: 'center', gap: 16,
-      boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
+      backgroundColor: bg, border: `5px solid ${border}`, borderRadius: 999,
+      padding: '12px 30px', display: 'flex', alignItems: 'center', gap: 14,
+      boxShadow: '0 8px 24px rgba(0,0,0,0.48)', whiteSpace: 'nowrap',
     }}>
-      <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 900, fontSize: 44, color: '#FFFFFF', letterSpacing: 1 }}>
+      <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 900, fontSize: 34, color: '#FFFFFF', letterSpacing: 0.8, whiteSpace: 'nowrap' }}>
         {label}
       </span>
       {symbol && (
-        <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 900, fontSize: 44, color: border }}>
+        <span style={{ fontFamily: 'Inter, sans-serif', fontWeight: 900, fontSize: 34, color: border, whiteSpace: 'nowrap' }}>
           {symbol}
         </span>
       )}
