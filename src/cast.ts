@@ -86,9 +86,9 @@ export const castAt = (t: number): Actor[] => {
     ];
   }
 
-  // S4A Engineer steps up to Hydraulic Control Kiosk & pulls brass lever on "ONE button"!
+  // S4A Engineer steps up to Hydraulic Control Kiosk & pulls brass lever on "push of a button"!
   if (n === 4) {
-    const pull = act(t, 25.05, 0.35, 0.16);
+    const pull = act(t, 18.65, 0.30, 0.14);
     return [
       {
         id: 'eng_4', pos: [-6.75, QUAY_Y, -1.65], s: 1.0,
@@ -108,9 +108,9 @@ export const castAt = (t: number): Actor[] => {
 
   // S4B BIG PAYOFF: Bridge curls into full 6m octagon! Staggered 0.4s crowd shock wave!
   if (n === 5) {
-    const shA = t > 28.1;
-    const shB = t > 28.5;
-    const shC = t > 28.9;
+    const shA = t > 20.6;
+    const shB = t > 21.0;
+    const shC = t > 21.4;
     return [
       {
         id: 'eng_5', pos: [-5.1, QUAY_Y, 2.25], s: 0.96,
@@ -136,7 +136,7 @@ export const castAt = (t: number): Actor[] => {
       },
       {
         id: 'skip_5', pos: [boat.x, 1.56, boat.z + 3.2], s: 0.95, deck: 'boat',
-        spec: t > 29.1
+        spec: t > 21.8
           ? { ...SKIPPER, eyes: 'ring', mouth: 'o', brow: -0.7, headRot: 0.18, armL: -1.2, armR: 1.2, sweat: true }
           : { ...SKIPPER, eyes: 'dot', mouth: 'line', brow: 0.2 },
       },

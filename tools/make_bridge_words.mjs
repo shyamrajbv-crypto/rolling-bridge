@@ -1,39 +1,27 @@
-// Generate placeholder word timings at ~235 WPM (3.92 WPS) for rolling-bridge.
-// Replace src/words.json after recording your real ElevenLabs take + running transcribe.py / words.py.
+// Generate word timings for the user's exact 157-word Rolling Bridge narration.
+// Replace src/words.json after recording your final ElevenLabs take + running transcribe.py / words.py.
 import fs from 'node:fs';
 
 const script = [
-  "London built a twelve-meter footbridge that literally rolls itself off the river like a caterpillar.",
-  "You see, a canal boat needed to get through this tight brick basin in Paddington, but there was zero room for a giant drawbridge.",
-  "A swing bridge blocks the quay.",
-  "A tall lift bridge ruins the historic skyline.",
-  "So the locals assumed this boring steel path was just stuck forever.",
-  "Every day a skipper would pull up, glare at the tiny crossing, and watch a swan glide right under it while he stayed parked.",
-  "Then, at noon, an engineer steps up to a hidden steel box and presses ONE button.",
-  "Suddenly, the whole walkway lifts off the bank, bends joint by joint, and curls into a perfect six-meter octagon, clearing the canal completely.",
-  "Think of it like a wooden caterpillar hooked to a syringe: pump the fluid in, pull the top hinges together, and the bottom deck has to curve upward.",
-  "Inside those skinny handrail posts hide fourteen chrome hydraulic rams.",
-  "Extending the top edge of eight triangular steel frames forces the whole bridge into a wheel.",
-  "Real thing: Paddington Basin, two thousand four—four point five tonnes of hardwood and steel, rolling smooth in three minutes flat.",
-  "The boat sails right through the empty water.",
-  "Nobody had to break the bridge—they just taught it how to do a somersault."
+  "Did you know there's a bridge in London that curls itself into a ball?",
+  "Hidden in a tight corner of Paddington Basin, this 12-metre walkway had a weird problem: a boat needed to get through, but there was zero room for a drawbridge, a swing bridge, or a giant lift.",
+  "So instead of moving the bridge away from the water, engineers taught it to disappear onto the bank.",
+  "At the push of a button, fourteen hydraulic rams hidden right inside the handrails kick in.",
+  "They collapse the top links connecting eight hinged steel triangles, pulling the whole deck upward joint by joint— just like a spine curving inward.",
+  "In two to three minutes, the flat footpath rolls completely over itself until both ends touch, forming a giant hollow octagon sitting on the edge of the canal.",
+  "No broken skyline.",
+  "No giant tower.",
+  "Just a flat steel bridge that folds itself out of the way— and unfolds right back when it's done."
 ];
 
-// Normalize em-dash pauses cleanly into tokens
-const tokens = [];
-for (const sentence of script) {
-  const cleaned = sentence.replace(/—/g, '— ');
-  for (const raw of cleaned.split(/\s+/).filter(Boolean)) {
-    tokens.push(raw);
-  }
-}
+const tokens = script.join(' ').split(/\s+/).filter(Boolean);
 
-// Target ~56.8s of active speech across ~224 words (~236 WPM) starting at 0.15s
+// Target ~43.0s of active speech (~219 WPM, leaving 1.0s clean tail inside 44.0s total)
 const START = 0.15;
-const TOTAL_SPEECH = 56.85;
+const TOTAL_SPEECH = 42.85;
 const weights = tokens.map((w) => {
   const base = Math.max(2, w.replace(/[^a-zA-Z0-9]/g, '').length);
-  const pause = /[.!?]$/.test(w) ? 4.2 : /[,;:—]$/.test(w) ? 2.4 : 0;
+  const pause = /[.!?]$/.test(w) ? 4.4 : /[,;:—]$/.test(w) ? 2.5 : 0;
   return 0.65 + base * 0.14 + pause * 0.35;
 });
 const sumW = weights.reduce((a, b) => a + b, 0);

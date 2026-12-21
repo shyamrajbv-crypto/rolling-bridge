@@ -15,7 +15,7 @@ import wave
 import numpy as np
 
 SR = 48000
-DUR = 58.0
+DUR = 44.0
 N = int(SR * DUR)
 t = np.arange(N, dtype=np.float64) / SR
 rng = np.random.default_rng(2004)
@@ -83,53 +83,53 @@ def main():
         cur += beat
         step += 1
 
-    # 3. Signature Foley & Hydraulic SFX Hits
-    # Lever clunk at 25.05s
+    # 3. Signature Foley & Hydraulic SFX Hits (synced to exact 44.0s cut list!)
+    # Lever clunk at 18.65s
     clunk_n = int(0.35 * SR)
     cx = np.arange(clunk_n) / SR
     clunk = (np.sin(2 * math.pi * 120 * cx) * 0.7 + rng.standard_normal(clunk_n) * 0.35) * env_exp(0.35, 16.0, 0.002)
-    add(mix, clunk, 25.05, 0.55)
+    add(mix, clunk, 18.65, 0.55)
 
-    # Big Hydraulic Hiss + Cream Steam Flash Wipe at 26.00s
+    # Big Hydraulic Hiss + Cream Steam Flash Wipe at 19.20s
     hiss_n = int(0.9 * SR)
     hiss = rng.standard_normal(hiss_n) * env_exp(0.9, 3.2, 0.04)
     hiss = hiss - lowpass(hiss, 900.0) * 0.6
-    add(mix, hiss, 25.85, 0.38)
+    add(mix, hiss, 19.05, 0.38)
 
-    # Hydraulic servo hum during 8-segment octagon curl (26.4 -> 31.2s)
-    curl_n = int(4.8 * SR)
+    # Hydraulic servo hum during 8-segment octagon curl (19.35 -> 23.75s)
+    curl_n = int(4.4 * SR)
     kx = np.arange(curl_n) / SR
-    f_sweep = 72.0 + 38.0 * (kx / 4.8)
+    f_sweep = 72.0 + 38.0 * (kx / 4.4)
     phase = 2 * math.pi * np.cumsum(f_sweep) / SR
-    hum = (np.sin(phase) * 0.5 + np.sin(phase * 2.0) * 0.25) * np.minimum(1.0, kx / 0.3) * np.minimum(1.0, (4.8 - kx) / 0.35)
-    add(mix, hum, 26.4, 0.14)
+    hum = (np.sin(phase) * 0.5 + np.sin(phase * 2.0) * 0.25) * np.minimum(1.0, kx / 0.3) * np.minimum(1.0, (4.4 - kx) / 0.35)
+    add(mix, hum, 19.35, 0.14)
 
-    # Satisfying metallic octagon lock chime at 31.1s
+    # Satisfying metallic octagon lock chime at 23.75s
     ch_n = int(1.1 * SR)
     chx = np.arange(ch_n) / SR
     chime = (np.sin(2 * math.pi * 587.33 * chx) + 0.5 * np.sin(2 * math.pi * 880.0 * chx)) * env_exp(1.1, 3.2, 0.004)
-    add(mix, chime, 31.1, 0.34)
+    add(mix, chime, 23.75, 0.34)
 
-    # Syringe hydraulic pulse in S5A (33.4 - 38.0s)
-    syn_n = int(4.4 * SR)
+    # Syringe hydraulic pulse in S5A (25.15 - 28.55s)
+    syn_n = int(3.4 * SR)
     sx = np.arange(syn_n) / SR
-    sy = np.sin(2 * math.pi * (140 + 60 * sx / 4.4) * sx) * 0.08 * np.minimum(1.0, sx / 0.2) * np.minimum(1.0, (4.4 - sx) / 0.25)
-    add(mix, sy, 33.4, 0.25)
+    sy = np.sin(2 * math.pi * (140 + 60 * sx / 3.4) * sx) * 0.08 * np.minimum(1.0, sx / 0.2) * np.minimum(1.0, (3.4 - sx) / 0.25)
+    add(mix, sy, 25.15, 0.25)
 
-    # X-ray sci-fi shimmer pop at 38.84s
+    # X-ray sci-fi shimmer pop at 28.85s
     xr_n = int(0.8 * SR)
     xrx = np.arange(xr_n) / SR
     xrp = np.sin(2 * math.pi * (520 + 480 * (1 - np.exp(-xrx * 8))) * xrx) * env_exp(0.8, 4.5, 0.01)
-    add(mix, xrp, 38.84, 0.26)
+    add(mix, xrp, 28.85, 0.26)
 
-    # Distant narrowboat horn toot in golden-hour finale (52.4s)
+    # Distant narrowboat horn toot in golden-hour finale (39.1s)
     hn_n = int(0.95 * SR)
     hx = np.arange(hn_n) / SR
     horn = (np.sin(2 * math.pi * 220 * hx) + 0.5 * np.sin(2 * math.pi * 277.18 * hx)) * np.minimum(1.0, hx / 0.08) * np.minimum(1.0, (0.95 - hx) / 0.18)
-    add(mix, horn, 52.4, 0.22, pan=0.2)
+    add(mix, horn, 39.1, 0.22, pan=0.2)
 
     # 4. Pre-punch 80ms micro-ducks right before big reveals (Ricks Clips signature punch!)
-    for duck_at in [25.05, 26.00, 31.10, 38.84, 51.50]:
+    for duck_at in [18.65, 19.20, 23.75, 28.85, 38.20]:
         i0 = max(0, int((duck_at - 0.095) * SR))
         i1 = min(N, int((duck_at - 0.010) * SR))
         mix[i0:i1] *= 0.22

@@ -61,19 +61,19 @@ const HudOverlays: React.FC<{ t: number }> = ({ t }) => {
           <RicksPillBadge label="8 STEEL SEGMENTS" variant="info" xPct={50} yPct={84.5} scale={0.86} />
         </>
       )}
-      {n === 2 && t > 8.5 && (
+      {n === 2 && t > 8.2 && (
         <RicksPillBadge label="DRAWBRIDGE" symbol="✗" variant="fail" xPct={50} yPct={85.5} scale={0.92} />
       )}
-      {n === 3 && t > 18.8 && (
+      {n === 3 && t > 14.2 && (
         <RicksPillBadge label="SWAN PASS" symbol="✓" variant="pass" xPct={50} yPct={85.5} scale={0.92} />
       )}
-      {n === 4 && t > 24.4 && (
+      {n === 4 && t > 18.2 && (
         <RicksPillBadge label="12:00 PM · ROLL!" variant="info" xPct={50} yPct={85.5} scale={0.95} />
       )}
       {n === 5 && (
         <>
           <RicksPillBadge label="6m OCTAGON" symbol="✓" variant="pass" xPct={50} yPct={12.5} scale={0.92} />
-          {t > 28.4 && <RicksPillBadge label="CANAL CLEAR" symbol="✓" variant="pass" xPct={50} yPct={85.5} scale={0.92} />}
+          {t > 21.6 && <RicksPillBadge label="CANAL CLEAR" symbol="✓" variant="pass" xPct={50} yPct={85.5} scale={0.92} />}
         </>
       )}
       {n === 6 && (
@@ -129,11 +129,11 @@ export const Video: React.FC = () => {
         canvas
       )}
       <HudOverlays t={t} />
-      {/* Cream steam-flash transition wipe on activation! */}
-      <SteamFlashWipe t={t} centerS={26.0} durationS={0.55} />
+      {/* Cream steam-flash transition wipe on button press! */}
+      <SteamFlashWipe t={t} centerS={19.2} durationS={0.55} />
       {!props.noCaptions && <Captions t={t} />}
       {/* Gen 2 "COMMENT ZERO" live CTA overlapping golden-hour finale */}
-      <CommentZeroCTA t={t} startS={54.2} keyword="ZERO" mode="gen2_comment_bar" />
+      <CommentZeroCTA t={t} startS={40.2} keyword="ZERO" mode="gen2_comment_bar" />
       {!props.noAudio && <Audio src={staticFile('mix.wav')} />}
     </AbsoluteFill>
   );

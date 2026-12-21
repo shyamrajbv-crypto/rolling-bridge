@@ -356,7 +356,7 @@ export const WorkshopAnalogy: React.FC<{ curl: number; t?: number }> = ({ curl, 
         <primitive object={pipeWrench} position={[-0.45, benchY + 0.03, -0.72]} rotation={[0, -0.25, 0]} scale={2.1} />
       )}
       {screwdriver && (
-        <primitive object={screwdriver} position={[0.42, benchY + 0.025, 0.72]} rotation={[0, 1.15, 0]} scale={2.4} />
+        <primitive object={screwdriver} position={[0.42, benchY + 0.032, 0.72]} rotation={[Math.PI * 0.5, 0, 1.15]} scale={2.4} />
       )}
       {hammer && (
         <primitive object={hammer} position={[-1.02, benchY + 0.04, 0.68]} rotation={[Math.PI * 0.5, 0, -0.42]} scale={2.2} />
